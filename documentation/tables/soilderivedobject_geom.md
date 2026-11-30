@@ -3,7 +3,7 @@
 ## Definition
 
 > *The **`soilderivedobject_geom`** table is used to store the **geometric representation of soil derived objects**. Geometry management is intentionally separated from the `soilderivedobject` table in order to provide greater flexibility in spatial representation.
-By decoupling geometry from soil derived object attributes, this design allows a single soil derived object to be associated with **one or more geometries** (MULTIPOLYGON), without duplicating the attribute data of the object.*
+By decoupling geometry from soil derived object attributes, this design allows a single soil derived object to be associated with **one or more geometries**, without duplicating the attribute data of the object.*
 
 <p>&nbsp;</p>
 
