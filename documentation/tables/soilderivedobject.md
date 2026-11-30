@@ -11,6 +11,7 @@ depth). Derivation can be simple extraction from a single data field, or a compl
 combination of different kind of data and application of e.g. mathematical or expert
 knowledge-based procedures.*”[^1]
 
+A SoilDerivedObject is defined as a spatial object (e.g. a point, line, polygon) representing a soil-related propert which value can be (but does not have to be) derived from a) values of soil properties of related observed soil profiles and/or related soil bodies, and/or b) any other data or information intern or extern to the model.
 
 [^1]: European Commission – Joint Research Centre (JRC),  
 **INSPIRE Data Specification on Soil – Technical Guidelines**,  
