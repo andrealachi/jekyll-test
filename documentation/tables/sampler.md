@@ -3,8 +3,7 @@
 ## Definition
 
 > *A **Sampler** is a device, or any entity (a human being included), that is used by, or implements, a sampling procedure in order to create or transform one or more samples.*[^1]
-
-A Sampler can be any physical device, or even a human being taking part in a survey campaign. It is used in a **Sampling**, which is the act that produces a Sample (see `sampling`).[^2][^3]
+> A Sampler can be any physical device, or even a human being taking part in a survey campaign. It is used in a **Sampling**, which is the act that produces a Sample (see `sampling`).[^2][^3]
 
 [^1]: W3C/OGC — **Semantic Sensor Network Ontology (SSN)**, W3C Recommendation, SOSA/SSN core module (section on Samplings; definitions adapted).  
 https://www.w3.org/TR/vocab-ssn/
