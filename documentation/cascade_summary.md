@@ -3,6 +3,7 @@
   - `observation`
 - Deleting from `observedproperty` may delete rows in:
   - `datastream`
+  - `obsprocedure_obsdproperty`
 - Deleting from `observingprocedure` may delete rows in:
   - `obsprocedure_obsdproperty`
   - `obsprocedure_sensor`
@@ -12,8 +13,17 @@
   - `datastream`
   - `faohorizonnotationtype`
   - `otherhorizon_profileelement`
+  - `sampling`
+- Deleting from `sample` may delete rows in:
+  - `datastream`
+  - `sampling`
+- Deleting from `sampler` may delete rows in:
+  - `sampling`
+- Deleting from `sampling_procedure` may delete rows in:
+  - `sampling`
 - Deleting from `sensor` may delete rows in:
   - `datastream`
+  - `obsprocedure_sensor`
 - Deleting from `soilbody` may delete rows in:
   - `derivedprofilepresenceinsoilbody`
   - `isbasedonsoilbody`
@@ -23,7 +33,9 @@
   - `isbasedonobservedsoilprofile`
   - `isbasedonsoilbody`
   - `isbasedonsoilderivedobject`
+  - `soilderivedobject_geom`
 - Deleting from `soilplot` may delete rows in:
+  - `sampling`
   - `soilprofile`
 - Deleting from `soilprofile` may delete rows in:
   - `datastream`

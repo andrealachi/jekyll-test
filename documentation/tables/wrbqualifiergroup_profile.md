@@ -51,6 +51,9 @@ and their **order and role** within the WRB classification system.
 | `guid_wrbqualifiergrouptype` | `TEXT` | NOT NULL | Foreign key to the WrbqualifierGroupType table, guid field. |
 | `qualifierposition` | `INTEGER` | NOT NULL | Number to indicate the position of a qualifier with regard to the WRB reference soil group (RSG) it belongs to and with regard to its placement to that (RSG) i.e. as a prefix or a suffix. |
 
+> [!NOTE]
+> The pair (`guid_soilprofile`, `guid_wrbqualifiergrouptype`) is `UNIQUE` (constraint `unicrelationspwbr`): the same WRB qualifier group cannot be assigned twice to the same soil profile.
+
 ### Relationships (as child)
 - `wrbqualifiergroup_profile.guid_wrbqualifiergrouptype` → `wrbqualifiergrouptype.guid` (**ON UPDATE** CASCADE, **ON DELETE** CASCADE)
   - *Note:* delete on `wrbqualifiergrouptype` cascades to `wrbqualifiergroup_profile`.
@@ -61,7 +64,13 @@ and their **order and role** within the WRB classification system.
 - None
 
 ### Indexes
-- None
+
+| Name | Unique | Columns | Origin | Partial |
+|------|--------|---------|--------|---------|
+| `idx_wrbqualifiergroup_profile_group` | No | `guid_wrbqualifiergrouptype` | `c` | No |
+| `sqlite_autoindex_wrbqualifiergroup_profile_1` | Yes | `guid_soilprofile`, `guid_wrbqualifiergrouptype` | `u` | No |
+
+*Note:* the `sqlite_autoindex_…` index (origin `u`) is created automatically by SQLite to enforce the `UNIQUE` constraint declared on (`guid_soilprofile`, `guid_wrbqualifiergrouptype`).
 
 ### Triggers
 For every trigger you will find:
@@ -78,11 +87,11 @@ For every trigger you will find:
 #### `i_check_wrbversion_match` / `u_check_wrbversion_match`
 **When they run:** BEFORE INSERT / BEFORE UPDATE
 
-**What they do:** Read `wrbversion` from the linked `soilprofile` and `wrbqualifiergrouptype` and ensure they **match**.
+**What they do:** Read `wrbversion` from the linked `soilprofile` and `wrbqualifiergrouptype` and ensure they **match** (if either value is NULL the check is not applied).
 
 **If the check passes:** Statement proceeds.
 
-**If the check fails:** Aborts with: `Mismatch in wrbversion values`.
+**If the check fails:** Aborts with: `Mismatch in wrbversion values.`
 
 #### `i_check_qualifier_position_unique` / `u_check_qualifier_position_unique`
 **When they run:** BEFORE INSERT / BEFORE UPDATE

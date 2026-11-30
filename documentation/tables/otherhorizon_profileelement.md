@@ -33,6 +33,9 @@
 | `guid_profileelement` | `TEXT` | NOT NULL | Foreign key to the ProfileElement table, guid field. |
 | `guid_otherhorizonnotationtype` | `TEXT` | NOT NULL | Foreign key to the OtherhorizonNotationType table, guid field. |
 
+> [!NOTE]
+> The pair (`guid_profileelement`, `guid_otherhorizonnotationtype`) is `UNIQUE` (constraint `unicrelationprooth`): the same horizon notation cannot be linked twice to the same profile element.
+
 ### Relationships (as child)
 - `otherhorizon_profileelement.guid_otherhorizonnotationtype` → `otherhorizonnotationtype.guid` (**ON UPDATE** CASCADE, **ON DELETE** CASCADE)
   - *Note:* delete on `otherhorizonnotationtype` cascades to `otherhorizon_profileelement`.
@@ -43,7 +46,13 @@
 - None
 
 ### Indexes
-- None
+
+| Name | Unique | Columns | Origin | Partial |
+|------|--------|---------|--------|---------|
+| `idx_otherhorizon_profileelement_notation` | No | `guid_otherhorizonnotationtype` | `c` | No |
+| `sqlite_autoindex_otherhorizon_profileelement_1` | Yes | `guid_profileelement`, `guid_otherhorizonnotationtype` | `u` | No |
+
+*Note:* the `sqlite_autoindex_…` index (origin `u`) is created automatically by SQLite to enforce the `UNIQUE` constraint declared on (`guid_profileelement`, `guid_otherhorizonnotationtype`).
 
 ### Triggers
 For every trigger you will find:
@@ -59,7 +68,7 @@ For every trigger you will find:
 #### `i_ceckothprofileelementtype` / `u_ceckothprofileelementtype`
 **When they run:** BEFORE INSERT / BEFORE UPDATE
 
-**What they do:** Ensure the linked `profileelement` is **HORIZON** (`profileelementtype = 0`).
+**What they do:** Read `profileelementtype` of the linked `profileelement` (`guid_profileelement`) and reject the row when it is **LAYER** (`profileelementtype = 1`), so that only **HORIZON** (`profileelementtype = 0`) profile elements are accepted. If no matching profile element is found, the check is not applied.
 
 **If the check passes:** Statement proceeds.
 

@@ -30,7 +30,7 @@ The `soilbody_geom` table therefore enables multi-scale spatial visualization an
 | Name | Type | Constraints | Description |
 |------|------|-------------|-------------|
 | `id` | `INTEGER` | PRIMARY KEY | Primary Key of the Table. |
-| `guid` | `TEXT` |  | Universally unique identifier. |
+| `guid` | `TEXT` | UNIQUE | Universally unique identifier. |
 | `geometry` | `MULTIPOLYGON` | NOT NULL | Geometry. |
 | `guid_soilbody` | `TEXT` | NOT NULL | Foreign key to the SoilBody table. |
 
@@ -38,7 +38,7 @@ The `soilbody_geom` table therefore enables multi-scale spatial visualization an
 In this table, the primary key is the *id* field (integer, auto-incrementing).  
 There is also a text field named **GUID**, which stores a *UUID* (Universally Unique Identifier) compliant with RFC 4122.
 
-Although GUID is not mandatory at the schema level (it is not declared NOT NULL), its functional requirement is enforced by two triggers:
+Although GUID is not mandatory at the schema level (it is not declared NOT NULL), it is declared `UNIQUE` and its functional requirement is enforced by two triggers:
 - **soilbody_geomguid (INSERT)** trigger: if GUID is missing or empty, a correctly formatted UUID is generated and inserted automatically.
 - **soilbody_geomguidupdate (UPDATE)** trigger: prevents any modification of GUID after insertion, making it immutable (effectively behaving as a stable key).  
 
@@ -60,6 +60,9 @@ Any foreign keys (FK) from other tables reference this table’s GUID field rath
 | Name | Unique | Columns | Origin | Partial |
 |------|--------|---------|--------|---------|
 | `idx_soilbody_geom_guid_soilbody` | No | `guid_soilbody` | `c` | No |
+| `sqlite_autoindex_soilbody_geom_1` | Yes | `guid` | `u` | No |
+
+*Note:* the `sqlite_autoindex_…` index (origin `u`) is created automatically by SQLite to enforce the `UNIQUE` constraint declared on `guid`.
 
 ### Triggers
 For every trigger you will find:
@@ -73,9 +76,9 @@ For every trigger you will find:
 
 
 #### `soilbody_geomguid` / `soilbody_geomguidupdate`
-**When they run:** AFTER INSERT / AFTER UPDATE OF `guid`
+**When they run:** AFTER INSERT / BEFORE UPDATE OF `guid`
 
-**What they do:** Assign GUID when missing at insert; prevent changes later.
+**What they do:** Assign GUID when missing (NULL or empty) at insert; prevent changes later once it has been set.
 
 **If the check passes:** Insert writes GUID; unchanged updates proceed.
 

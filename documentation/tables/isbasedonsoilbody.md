@@ -31,6 +31,9 @@ This relationship allows soil-derived objects to be based on one or more soil bo
 | `guid_soilderivedobject` | `TEXT` | NOT NULL | Foreign key to the SoilDerivedObject table, guid field. |
 | `guid_soilbody` | `TEXT` | NOT NULL | Foreign key to the SoilBody table, guid field. |
 
+> [!NOTE]
+> The pair (`guid_soilderivedobject`, `guid_soilbody`) is `UNIQUE` (constraint `unicrelationibosb`): the same soil body cannot be linked twice to the same soil-derived object.
+
 ### Relationships (as child)
 - `isbasedonsoilbody.guid_soilbody` → `soilbody.guid` (**ON UPDATE** CASCADE, **ON DELETE** CASCADE)
   - *Note:* delete on `soilbody` cascades to `isbasedonsoilbody`.
@@ -41,7 +44,13 @@ This relationship allows soil-derived objects to be based on one or more soil bo
 - None
 
 ### Indexes
-- None
+
+| Name | Unique | Columns | Origin | Partial |
+|------|--------|---------|--------|---------|
+| `idx_isbasedonsoilbody_soilbody` | No | `guid_soilbody` | `c` | No |
+| `sqlite_autoindex_isbasedonsoilbody_1` | Yes | `guid_soilderivedobject`, `guid_soilbody` | `u` | No |
+
+*Note:* the `sqlite_autoindex_…` index (origin `u`) is created automatically by SQLite to enforce the `UNIQUE` constraint `unicrelationibosb`.
 
 ### Triggers
 - None

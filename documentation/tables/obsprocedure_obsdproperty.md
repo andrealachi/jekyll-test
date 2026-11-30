@@ -39,11 +39,16 @@ This constraint **shall be enforced** by triggers that verify pair membership **
 | Name | Type | Constraints | Description |
 |------|------|-------------|-------------|
 | `id` | `INTEGER` | PRIMARY KEY | A unique, read-only attribute that serves as an identifier for the entity. |
-| `guid_observingprocedure` | `TEXT` | NOT NULL | Foreign key to the  Procedure table, guid field. |
-| `guid_observedproperty` | `TEXT` | NOT NULL | Foreign key to the Observed Property table, guid field. |
+| `guid_observingprocedure` | `TEXT` | NOT NULL, CHECK | Foreign key to the Observing Procedure table, guid field. |
+| `guid_observedproperty` | `TEXT` | NOT NULL, CHECK | Foreign key to the Observed Property table, guid field. |
+
+> [!NOTE]
+> The pair (`guid_observingprocedure`, `guid_observedproperty`) is `UNIQUE`: the same procedure–property pair cannot be registered twice.  
+> `CHECK` constraints on **`guid_observingprocedure`** and **`guid_observedproperty`**: when not NULL, it must be a well-formed URI, that is: a text without leading/trailing spaces and without any whitespace character (space, TAB, LF, CR), starting with the scheme `http://`, `https://` or `ftp://` (case-insensitive), followed by a non-empty authority (host) that does not end with a dot.
 
 ### Relationships (as child)
-- `obsprocedure_obsdproperty.guid_observedproperty` → `observedproperty.guid` (**ON UPDATE** CASCADE, **ON DELETE** RESTRICT)
+- `obsprocedure_obsdproperty.guid_observedproperty` → `observedproperty.guid` (**ON UPDATE** CASCADE, **ON DELETE** CASCADE)
+  - *Note:* delete on `observedproperty` cascades to `obsprocedure_obsdproperty`.
 - `obsprocedure_obsdproperty.guid_observingprocedure` → `observingprocedure.guid` (**ON UPDATE** CASCADE, **ON DELETE** CASCADE)
   - *Note:* delete on `observingprocedure` cascades to `obsprocedure_obsdproperty`.
 
@@ -51,7 +56,13 @@ This constraint **shall be enforced** by triggers that verify pair membership **
 - None
 
 ### Indexes
-- None
+
+| Name | Unique | Columns | Origin | Partial |
+|------|--------|---------|--------|---------|
+| `idx_obsproc_obsprop_observedproperty` | No | `guid_observedproperty` | `c` | No |
+| `sqlite_autoindex_obsprocedure_obsdproperty_1` | Yes | `guid_observingprocedure`, `guid_observedproperty` | `u` | No |
+
+*Note:* the `sqlite_autoindex_…` index (origin `u`) is created automatically by SQLite to enforce the `UNIQUE` constraint declared on (`guid_observingprocedure`, `guid_observedproperty`).
 
 ### Triggers
 - None

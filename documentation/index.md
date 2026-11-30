@@ -48,6 +48,7 @@ The **Soilwise** GeoPackage is **natively supported by QGIS**, enabling editing,
 > [!TIP]
 > Click the image to see it full‑size for better viewing.
 
+
 ## Purpose and framing
 
 This GeoPackage implements a **relational schema** that is a **faithful transposition** of the **INSPIRE Soil conceptual model (UML)** and its classes/associations, as described in the **INSPIRE Soil Technical Guidelines** and Feature Catalogue. It also integrates the **OGC SensorThings API 2.0 (STA2)** model for the management and exposure of **observations** (time‑series and observation metadata).[^5][^9][^10]
@@ -76,10 +77,10 @@ The translation into GeoPackage follows widely adopted relational design rules, 
    UML cardinalities are enforced through **foreign keys** and (where required) **link tables** for *1:N* / *N:M* relationships, preserving the Soil chain *Site → Plot → Profile → ProfileElement* defined at the conceptual level.[^5][^15]  
 
 3. **Code lists → Reference tables**  
-   Controlled vocabularies (INSPIRE and other allowed authorities) are materialized as **code‑list tables**, typically keeping **URI / notation / label / authority / version** to ensure **semantic interoperability**.[^5][^15]  
+   Controlled vocabularies (INSPIRE and other allowed authorities) are materialized in the **`codelist` reference table**, which keeps for each value its **URI** (`id`), its **label** and the **collection** (code list) it belongs to, to ensure **semantic interoperability**.[^5][^15]  
 
 4. **Observational component (STA2)**  
-   STA2 entities **Thing / Datastream / Observation / Sensor / ObservedProperty** are mapped to dedicated tables. **Observation** rows reference their **Datastream**, keep temporal attributes (`phenomenonTime`, `resultTime`), and a **result** (numeric or textual) according to STA2. This design makes the observational layer complementary to the core INSPIRE Soil features, and ready for standards‑based exposure via the STA2 API.[^9][^10]
+   STA2 entities **Thing / Datastream / Observation / Sensor / ObservedProperty / ObservingProcedure** are mapped to dedicated tables, together with the unit of measure (`unitofmeasure`) and the sampling entities **Sample / Sampler / Sampling / SamplingProcedure**. **Observation** rows reference their **Datastream**, keep temporal attributes (`phenomenonTime`, `resultTime`), and a **result** (numeric or textual) according to STA2. This design makes the observational layer complementary to the core INSPIRE Soil features, and ready for standards‑based exposure via the STA2 API.[^9][^10]
 
 > [!NOTE]
 > GeoPackage is an OGC open, portable and self‑contained standard (an SQLite container) that supports **direct use** of vector/raster/attribute data in a **single file**, without intermediate format translations—ideal for GIS tools and constrained‑connectivity scenarios.[^3][^4]  
@@ -119,6 +120,7 @@ The translation into GeoPackage follows widely adopted relational design rules, 
 [^13]: [**QGIS Training Manual** – *Forms / Attribute Forms*.](https://docs.qgis.org/latest/en/docs/training_manual/create_vector_data/forms.html)
 [^14]: [**QField Documentation** – *Simple attribute form configuration*.](https://docs.qfield.org/how-to/project-setup/attributes-form/)
 [^15]: [**INSPIRE UML models — Approved (HTML view).**](https://inspire-mif.github.io/uml-models/approved/)
+
 
 ## Data Loading & Modelling Guide
 [Data Loading & Modelling Guide](./data_loading.md) document  is the practical guide for **populating (loading)** the GeoPackage.  
@@ -167,10 +169,15 @@ For each table, you will find its **purpose**, **key fields**, any **geometry**,
 - [otherhorizonnotationtype](./tables/otherhorizonnotationtype.md)
 - [othersoilnametype](./tables/othersoilnametype.md)
 - [profileelement](./tables/profileelement.md)
+- [sample](./tables/sample.md)
+- [sampler](./tables/sampler.md)
+- [sampling](./tables/sampling.md)
+- [sampling_procedure](./tables/sampling_procedure.md)
 - [sensor](./tables/sensor.md)
 - [soilbody](./tables/soilbody.md)
 - [soilbody_geom](./tables/soilbody_geom.md)
 - [soilderivedobject](./tables/soilderivedobject.md)
+- [soilderivedobject_geom](./tables/soilderivedobject_geom.md)
 - [soilplot](./tables/soilplot.md)
 - [soilprofile](./tables/soilprofile.md)
 - [soilsite](./tables/soilsite.md)

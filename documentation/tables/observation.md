@@ -14,7 +14,7 @@
 ## Result Compliance Based on `datastream.type`
 Two BEFORE triggers (INSERT and UPDATE) apply expected structure and domain rules to the observation’s `result`, according to the type defined in the linked datastream row:
 - `observation_bi_type_constraints` (BEFORE INSERT)
-- `observation_bu_type_constraints` (BEFORE UPDATE OF result_*, guid_datastream)
+- `observation_bu_type_constraints` (BEFORE UPDATE OF result_text, result_real, result_boolean, guid_datastream)
 
 The rules by type are:
 
@@ -41,10 +41,10 @@ The rules by type are:
 - Expected structure: only `result_text` NOT NULL; `result_real` and `result_boolean` must be NULL.
 
 ### Bounds Consistency Between Datastream and Observations (Related Logic)
-Although they are not triggers “of the observation table,” two triggers on `datastream` ensure that any changes to `value_min`/`value_max` do not make existing observations inconsistent:
+Although they are not triggers “of the observation table,” a trigger and some `CHECK` constraints defined on `datastream` ensure that any changes to `value_min`/`value_max` do not make existing observations inconsistent:
 - `datastream_bu_bounds_validate_observations` (BEFORE UPDATE OF value_min, value_max) blocks the update if there exist observations (for that datastream) with `result_real` outside the new limits. Applies to types Quantity and Count.
-- In addition, `datastream_bi/bu_bounds_consistency` prevent setting `value_min > value_max` when both are non-NULL.
-- For Count, `datastream_bi/bu_count_bounds_are_integers` enforce that the extrema, if present, are integers in value (the “integer” form is verified with numeric cast, e.g., 3.0 is accepted).
+- In addition, a `CHECK` constraint on `datastream` prevents setting `value_min > value_max` when both are non-NULL (equal bounds are allowed).
+- For Count, a `CHECK` constraint on `datastream` enforces that the extrema, if present, are integers in value (the “integer” form is verified with numeric cast, e.g., 3.0 is accepted).
 
 This family therefore guarantees semantic stability: you cannot tighten a series’ admissibility interval in such a way as to “expel” measurements already acquired.
 
@@ -55,11 +55,13 @@ This family therefore guarantees semantic stability: you cannot tighten a series
 ## Alignment of the Datastream Time Window
 To maintain in `datastream` a consistent summary of the temporal coverage of its observations, there are three triggers that recompute the fields `datastream.phenomenontime_start` (MIN) and `datastream.phenomenontime_end` (MAX) with respect to all related rows in `observation`:
 - `observation_ai_recalc_ds_times` (AFTER INSERT): upon a new insert, recomputes MIN/MAX on the datastream of `NEW.guid_datastream`.
-- `observation_au_recalc_ds_times` (AFTER UPDATE OF phenomenontime_*, guid_datastream): recomputes for the new datastream; if the observation has been moved across series, it also recomputes for the old datastream.
+- `observation_au_recalc_ds_times` (AFTER UPDATE OF phenomenontime_start, phenomenontime_end, guid_datastream): recomputes for the new datastream; if the observation has been moved across series, it also recomputes for the old datastream.
 - `observation_ad_recalc_ds_times` (AFTER DELETE): upon deletion, recomputes MIN/MAX on the datastream of `OLD.guid_datastream`.
 
-To support these recurring aggregations, recommended indexes are defined:
-- `idx_observation_ds_times (guid_datastream, phenomenontime_start, phenomenontime_end)`
+To support these recurring aggregations, the following index is defined:
+- `idx_observation_guid_datastream (guid_datastream)`
+
+In addition, the `UNIQUE` constraint on (`phenomenontime_start`, `guid_datastream`) creates a unique index on those columns (see the *Indexes* section below).
   
 >[!WARNING]
 > Records that do not comply with the defined constraints **shall be rejected by the system and shall not be persisted** in the GeoPackage.
@@ -87,24 +89,28 @@ To support these recurring aggregations, recommended indexes are defined:
 | Name | Type | Constraints | Description |
 |------|------|-------------|-------------|
 | `id` | `INTEGER` | PRIMARY KEY | A unique, read-only attribute that serves as an identifier for the entity. |
-| `guid` | `TEXT` |  | Universally unique identifier. |
+| `guid` | `TEXT` | UNIQUE | Universally unique identifier. |
 | `phenomenontime_start` | `DATETIME` | NOT NULL, DEFAULT strftime('%Y-%m-%dT%H:%M:%fZ', 'now') | The time instant when the Observation happens, or the start time if it happens over a period. |
 | `phenomenontime_end` | `DATETIME` |  | The end time if the Observation happens over a period. |
 | `result_text` | `TEXT` |  | The estimated value of an ObservedProperty from the Observation, when the Type is Category or Text. |
 | `result_real` | `REAL` |  | The estimated value of an ObservedProperty from the Observation, when the Type is Quantity or Count. |
 | `result_boolean` | `BOOLEAN` |  | The estimated value of an ObservedProperty from the Observation, when the Type is Boolean. |
 | `resulttime` | `DATETIME` |  | The time of the Observation’s result was generated. |
-| `validtime_start` | `DATETIME` |  | The start time of the period during which the result may be used. |
-| `validtime_end` | `DATETIME` |  | The end time of the period during which the result may be used. |
+| `validtime_start` | `DATETIME` | CHECK | The start time of the period during which the result may be used. |
+| `validtime_end` | `DATETIME` | CHECK | The end time of the period during which the result may be used. |
 | `properties` | `TEXT` |  | mime type: 'application/json'. A JSON Object containing user-annotated properties as key-value pairs. |
 | `guid_datastream` | `TEXT` | NOT NULL | Foreign key to the Datstream table, guid field. |
+
+> [!NOTE]
+> The pair (`phenomenontime_start`, `guid_datastream`) is `UNIQUE`: a datastream cannot contain two observations with the same `phenomenontime_start`.  
+> The `CHECK` constraint on `validtime_start` and `validtime_end` requires them to be either both NULL or both provided, with `validtime_end > validtime_start`.
 
 
 ### Table Identifiers
 In this table, the primary key is the *id* field (integer, auto-incrementing).  
 There is also a text field named **GUID**, which stores a *UUID* (Universally Unique Identifier) compliant with RFC 4122.
 
-Although GUID is not mandatory at the schema level (it is not declared NOT NULL), its functional requirement is enforced by two triggers:
+Although GUID is not mandatory at the schema level (it is not declared NOT NULL), it is declared `UNIQUE` and its functional requirement is enforced by two triggers:
 - **observationguid (INSERT)** trigger: if GUID is missing or empty, a correctly formatted UUID is generated and inserted automatically.
 - **observationguidupdate (UPDATE)** trigger: prevents any modification of GUID after insertion, making it immutable (effectively behaving as a stable key).  
 
@@ -126,6 +132,10 @@ Any foreign keys (FK) from other tables reference this table’s GUID field rath
 | Name | Unique | Columns | Origin | Partial |
 |------|--------|---------|--------|---------|
 | `idx_observation_guid_datastream` | No | `guid_datastream` | `c` | No |
+| `sqlite_autoindex_observation_1` | Yes | `guid` | `u` | No |
+| `sqlite_autoindex_observation_2` | Yes | `phenomenontime_start`, `guid_datastream` | `u` | No |
+
+*Note:* the `sqlite_autoindex_…` indexes (origin `u`) are created automatically by SQLite to enforce the `UNIQUE` constraints declared on `guid` and on (`phenomenontime_start`, `guid_datastream`).
 
 ### Triggers
 For every trigger you will find:
@@ -139,7 +149,7 @@ For every trigger you will find:
 #### `observationguid`   
 **When they run:** AFTER INSERT (per row)  
 
-**What they do:** If `NEW.guid` is `NULL`, generates a lowercase UUID (v4‑like) and sets it on the inserted row.  
+**What they do:** If `NEW.guid` is `NULL` or empty, generates a lowercase UUID (v4‑like) and sets it on the inserted row.  
 
 **If the check passes:** The row is updated with the generated GUID; insert proceeds (no message).  
 
@@ -147,9 +157,9 @@ For every trigger you will find:
 
 
 #### `observationguidupdate`   
-**When they run:** AFTER UPDATE OF `guid` (per row)  
+**When they run:** BEFORE UPDATE OF `guid` (per row)  
 
-**What they do:** Compares `NEW.guid` with `OLD.guid` to block GUID changes.  
+**What they do:** Compares `NEW.guid` with `OLD.guid` to block GUID changes (applies only when the old GUID is neither NULL nor empty).  
 
 **If the check passes:** If `NEW.guid = OLD.guid`, the update proceeds.  
 
@@ -183,26 +193,6 @@ For every trigger you will find:
 **If the check passes:** Update proceeds.  
 
 **If the check fails:** Aborts with the same messages listed for `observation_bi_type_constraints`.
-
-#### `observation_bi_result_text_in_codespace`   
-**When they run:** BEFORE INSERT (per row)  
-
-**What they do:** Only if `NEW.result_text IS NOT NULL` **and** the linked `datastream.type = 'Category'`: checks membership of `NEW.result_text` in `codelist.id` where `collection = datastream.codespace`.  
-
-**If the check passes:** Insert proceeds.  
-
-**If the check fails:** Aborts with: `Insert denied: result_text must exist in codelist.id within the collection equal to the linked datastream codespace (type=Category).`
-
-
-#### `observation_bu_result_text_in_codespace`   
-**When they run:** BEFORE INSERT (per row) *(note: despite the “_bu_” name, it’s defined as BEFORE INSERT in the DDL)*  
-
-**What they do:** Same condition and membership check as the previous trigger.  
-
-**If the check passes:** Insert proceeds.  
-
-**If the check fails:** Aborts with: `Insert denied: result_text must exist in codelist.id within the collection equal to the linked datastream codespace (type=Category).`
-
 
 #### `observation_ai_recalc_ds_times`   
 **When they run:** AFTER INSERT (per row)  

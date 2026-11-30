@@ -33,7 +33,7 @@ The unitOfMeasure is part of the SWE-Common structure description found in resul
 | Name | Type | Constraints | Description |
 |------|------|-------------|-------------|
 | `id` | `INTEGER` | PRIMARY KEY | A unique, read-only attribute that serves as an identifier for the entity. |
-| `code` | `TEXT` |  | The Unified Code for Units of Measure is a code system intended to include all units of measures being contemporarily used in international science, engineering, and business. |
+| `code` | `TEXT` | UNIQUE | The Unified Code for Units of Measure is a code system intended to include all units of measures being contemporarily used in international science, engineering, and business. |
 | `label` | `TEXT` |  | A word or phrase used to name or describe something, often to identify or classify it. |
 | `symbol` | `TEXT` |  | Standardized, unambiguous string used to represent a unit of measure. Symbols are designed for machine-to-machine communication and ensure consistent interpretation of units across systems and applications. |
 | `qudt_unit` | `TEXT` |  | QUDT code, unit expressed using QUDT (Quantities, Units, Dimensions, and Data Types). https://qudt.org/vocab/unit/ |
@@ -49,7 +49,12 @@ The unitOfMeasure is part of the SWE-Common structure description found in resul
 - `datastream.code_unitofmeasure` → `unitofmeasure.code` (**ON UPDATE** CASCADE, **ON DELETE** CASCADE)
 
 ### Indexes
-- None
+
+| Name | Unique | Columns | Origin | Partial |
+|------|--------|---------|--------|---------|
+| `sqlite_autoindex_unitofmeasure_1` | Yes | `code` | `u` | No |
+
+*Note:* the `sqlite_autoindex_…` index (origin `u`) is created automatically by SQLite to enforce the `UNIQUE` constraint declared on `code`.
 
 ### Triggers
 - None

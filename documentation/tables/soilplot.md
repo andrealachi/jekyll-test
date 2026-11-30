@@ -31,21 +31,24 @@ https://inspire-mif.github.io/technical-guidelines/data/so/dataspecification_so.
 | Name | Type | Constraints | Description |
 |------|------|-------------|-------------|
 | `id` | `INTEGER` | PRIMARY KEY | Primary Key of the Table. |
-| `guid` | `TEXT` |  |  |
+| `guid` | `TEXT` | UNIQUE | Universally unique identifier. |
 | `soilplotlocation` | `POINT` | NOT NULL | Geometry. |
-| `inspireid_localid` | `TEXT` |  |  |
-| `inspireid_namespace` | `TEXT` |  |  |
-| `inspireid_versionid` | `TEXT` |  |  |
-| `soilplottype` | `TEXT` | NOT NULL |  |
-| `beginlifespanversion` | `DATETIME` | NOT NULL, DEFAULT strftime('%Y-%m-%dT%H:%M:%fZ', 'now') |  |
-| `endlifespanversion` | `DATETIME` |  |  |
+| `inspireid_localid` | `TEXT` |  | A local identifier, assigned by the data provider. The local identifier is unique within the namespace, that is no other spatial object carries the same unique identifier. |
+| `inspireid_namespace` | `TEXT` |  | Namespace uniquely identifying the data source of the spatial object. |
+| `inspireid_versionid` | `TEXT` |  | The identifier of the particular version of the spatial object, with a maximum length of 25 characters. If the specification of a spatial object type with an external object identifier includes life-cycle information, the version identifier is used to distinguish between the different versions of a spatial object. Within the set of all versions of a spatial object, the version identifier is unique. |
+| `soilplottype` | `TEXT` | NOT NULL | Type of the soil plot. Coded field: the value must belong to the `SoilPlotTypeValue` codelist (see *Coded Fields*). |
+| `beginlifespanversion` | `DATETIME` | NOT NULL, DEFAULT strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), CHECK | Date and time at which this version of the spatial object was inserted or changed in the spatial data set. |
+| `endlifespanversion` | `DATETIME` | CHECK | Date and time at which this version of the spatial object was superseded or retired in the spatial data set. |
 | `locatedon` | `TEXT` |  | Foreign key to the SoilSite table, guid field. |
+
+> [!NOTE]
+> The `CHECK` constraint on `endlifespanversion` requires it to be NULL or not earlier than `beginlifespanversion` (`beginlifespanversion <= endlifespanversion`).
 
 ### Table Identifiers
 In this table, the primary key is the *id* field (integer, auto-incrementing).  
 There is also a text field named **GUID**, which stores a *UUID* (Universally Unique Identifier) compliant with RFC 4122.
 
-Although GUID is not mandatory at the schema level (it is not declared NOT NULL), its functional requirement is enforced by two triggers:
+Although GUID is not mandatory at the schema level (it is not declared NOT NULL), it is declared `UNIQUE` and its functional requirement is enforced by two triggers:
 - **soilplotguid (INSERT)** trigger: if GUID is missing or empty, a correctly formatted UUID is generated and inserted automatically.
 - **soilplotguidupdate (UPDATE)** trigger: prevents any modification of GUID after insertion, making it immutable (effectively behaving as a stable key).  
 
@@ -87,14 +90,17 @@ The semantic and syntactic validation of the inserted values is enforced at the 
 - `soilplot.locatedon` → `soilsite.guid` (**ON UPDATE** CASCADE, **ON DELETE** NO ACTION)
 
 ### Referenced by (as parent)
+- `sampling.locatedon` → `soilplot.guid` (**ON UPDATE** CASCADE, **ON DELETE** CASCADE)
 - `soilprofile.location` → `soilplot.guid` (**ON UPDATE** CASCADE, **ON DELETE** CASCADE)
 
 ### Indexes
 
 | Name | Unique | Columns | Origin | Partial |
 |------|--------|---------|--------|---------|
-| `idx_soilplot_geom` | No | `soilplotlocation` | `c` | No |
 | `idx_soilplot_locatedon` | No | `locatedon` | `c` | No |
+| `sqlite_autoindex_soilplot_1` | Yes | `guid` | `u` | No |
+
+*Note:* the `sqlite_autoindex_…` index (origin `u`) is created automatically by SQLite to enforce the `UNIQUE` constraint declared on `guid`.
 
 ### Triggers
 For every trigger you will find:
@@ -110,29 +116,20 @@ For every trigger you will find:
 #### `soilplotguid`
 **When it runs:** AFTER INSERT
 
-**What it does:** Generates a UUID v4 when `NEW.guid` is NULL.
+**What it does:** Generates a UUID v4 when `NEW.guid` is NULL or empty.
 
 **If the check passes:** Assigns the GUID.
 
 **If the check fails:** No failure path.
 
 #### `soilplotguidupdate`
-**When it runs:** AFTER UPDATE OF `guid`
+**When it runs:** BEFORE UPDATE OF `guid`
 
 **What it does:** Prevents changing `guid` by comparing new vs old.
 
 **If the check passes:** Update proceeds.
 
 **If the check fails:** Aborts with: `Cannot update guid column.`
-
-#### `i_ceckvalidversionsoilplot`
-**When it runs:** BEFORE INSERT
-
-**What it does:** Ensures `beginlifespanversion < endlifespanversion`.
-
-**If the check passes:** Insert proceeds.
-
-**If the check fails:** Aborts with: `Table soilplot: beginlifespanversion must be less than endlifespanversion`.
 
 #### `i_soilplottype` / `u_soilplottype`
 **When they run:** BEFORE INSERT / BEFORE UPDATE
@@ -141,10 +138,19 @@ For every trigger you will find:
 
 **If the check passes:** Statement proceeds.
 
-**If the check fails:** Aborts with: `Table soilplot: Invalid value for soilplottype. Must be present in id of soilplottypevalue codelist.`
+**If the check fails:** Aborts with: `Table soilplot: Invalid value for soilplottype. Must be present in id of  soilplottypevalue codelist.` (insert) or `Table soilplot: Invalid value for soilplottype. Must be present in id of soilplottypevalue codelist.` (update).
+
+#### `u_prevent_invalid_sampling_soilplottype`
+**When it runs:** BEFORE UPDATE OF `soilplottype`
+
+**What it does:** If the plot is used as the location of at least one `sampling` record (`sampling.locatedon = OLD.guid`), the new `soilplottype` must be `http://inspire.ec.europa.eu/codelist/SoilPlotTypeValue/sample`.
+
+**If the check passes:** Update proceeds.
+
+**If the check fails:** Aborts with: `Cannot change SoilPlot type: the SoilPlot is used as the location of one or more Sampling records.`
 
 #### `u_begin_today_soilplot`
-**When it runs:** AFTER UPDATE
+**When it runs:** AFTER UPDATE OF `inspireid_localid`, `inspireid_namespace`, `inspireid_versionid`, `soilplottype`, `endlifespanversion`
 
 **What it does:** If the plot is still active (future/NULL end), refreshes `beginlifespanversion` to **now**.
 
@@ -153,7 +159,7 @@ For every trigger you will find:
 **If the check fails:** No failure path.
 
 #### `u_begin_today_soilplot_error`
-**When it runs:** AFTER UPDATE
+**When it runs:** AFTER UPDATE OF `inspireid_localid`, `inspireid_namespace`, `inspireid_versionid`, `soilplottype`, `endlifespanversion`
 
 **What it does:** Blocks edits when `endlifespanversion` lies in the **past**.
 

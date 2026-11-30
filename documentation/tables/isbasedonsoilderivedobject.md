@@ -44,6 +44,9 @@ This approach improves both:
 | `guid_base` | `TEXT` | NOT NULL | Foreign key to the SoilDerivedObject table, guid field. - Base SoilDerivedObject. |
 | `guid_related` | `TEXT` | NOT NULL | Foreign key to the SoilDerivedObject table, guid field. - Derived SoilDerivedObject. |
 
+> [!NOTE]
+> The pair (`guid_base`, `guid_related`) is `UNIQUE` (constraint `unicrelationibosdo`): the same derivation link cannot be inserted twice.
+
 ### Relationships (as child)
 - `isbasedonsoilderivedobject.guid_related` → `soilderivedobject.guid` (**ON UPDATE** CASCADE, **ON DELETE** CASCADE)
   - *Note:* delete on `soilderivedobject` cascades to `isbasedonsoilderivedobject`.
@@ -54,7 +57,13 @@ This approach improves both:
 - None
 
 ### Indexes
-- None
+
+| Name | Unique | Columns | Origin | Partial |
+|------|--------|---------|--------|---------|
+| `idx_isbasedonsoilderivedobject_related` | No | `guid_related` | `c` | No |
+| `sqlite_autoindex_isbasedonsoilderivedobject_1` | Yes | `guid_base`, `guid_related` | `u` | No |
+
+*Note:* the `sqlite_autoindex_…` index (origin `u`) is created automatically by SQLite to enforce the `UNIQUE` constraint `unicrelationibosdo`.
 
 ### Triggers
 - None

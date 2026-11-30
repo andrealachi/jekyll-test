@@ -30,11 +30,12 @@
 | `id` | `INTEGER` | PRIMARY KEY | Primary Key of the Table. |
 | `guid_soilbody` | `TEXT` | NOT NULL | Foreign key to the SoilBody table. |
 | `guid_soilprofile` | `TEXT` | NOT NULL | Foreign key to the SoilProfile table, guid field. |
-| `lowervalue` | `REAL` |  | Lower value. |
-| `uppervalue` | `REAL` |  | Upper value. |
+| `lowervalue` | `REAL` | CHECK | Lower value. |
+| `uppervalue` | `REAL` | CHECK | Upper value. |
 
-> [!WARNING]
-> If both `lowervalue` and `uppervalue` are provided, `lowervalue` must be less than or equal to `uppervalue`.
+> [!NOTE]
+> The pair (`guid_soilbody`, `guid_soilprofile`) is `UNIQUE` (constraint `unicrelationdpsb`): the same soil profile cannot be associated twice with the same soil body.  
+> The `CHECK` constraint `chk_dpsb_value_range` requires `lowervalue <= uppervalue` when both values are provided.
 
 ### Relationships (as child)
 - `derivedprofilepresenceinsoilbody.guid_soilprofile` → `soilprofile.guid` (**ON UPDATE** CASCADE, **ON DELETE** CASCADE)
@@ -46,10 +47,13 @@
 - None
 
 ### Indexes
+
 | Name | Unique | Columns | Origin | Partial |
 |------|--------|---------|--------|---------|
+| `idx_derivedprofilepresence_soilprofile` | No | `guid_soilprofile` | `c` | No |
 | `sqlite_autoindex_derivedprofilepresenceinsoilbody_1` | Yes | `guid_soilbody`, `guid_soilprofile` | `u` | No |
-| `idx_derivedprofilepresenceinsoilbody_guid_soilprofile` | No | `guid_soilprofile` | `c` | No |
+
+*Note:* the `sqlite_autoindex_…` index (origin `u`) is created automatically by SQLite to enforce the `UNIQUE` constraint `unicrelationdpsb`.
 
 ### Triggers
 For every trigger you will find:
@@ -65,7 +69,7 @@ For every trigger you will find:
 #### `i_cecklowervaluesum` / `u_cecklowervaluesum`
 **When they run:** BEFORE INSERT / BEFORE UPDATE
 
-**What they do:** For the same `guid_soilbody`, compute the cumulative `lowervalue` across existing rows. On insert, it evaluates `SUM(lowervalue) + NEW.lowervalue`; on update, it evaluates `SUM(lowervalue) - OLD.lowervalue + NEW.lowervalue`. The total must be **≤ 100.00**.
+**What they do:** For the same `guid_soilbody`, compute the cumulative `lowervalue` across existing rows, with every value rounded to two decimals. On insert, it evaluates `ROUND(SUM(lowervalue), 2) + ROUND(NEW.lowervalue, 2)`; on update, it evaluates `ROUND(SUM(lowervalue), 2) - ROUND(OLD.lowervalue, 2) + ROUND(NEW.lowervalue, 2)`. The total must be **≤ 100.00**. If the sum or the new `lowervalue` is NULL (e.g. first row for the soil body, or `lowervalue` not provided), the check is not applied.
 
 **If the check passes:** Statement proceeds.
 
@@ -78,7 +82,7 @@ For every trigger you will find:
 
 **If the check passes:** Statement proceeds.
 
-**If the check fails:** Aborts with: `Table derivedprofilepresenceinsoilbody: Attention, the value of the "guid_soilprofile" field cannot be inserted because profile is not of type derived`.
+**If the check fails:** Aborts with: `Table derivedprofilepresenceinsoilbody:  Attention, the value of the "guid_soilprofile" field  cannot be inserted because profile is not of type derived`.
 
 ---
 <a id="faohorizonnotationtype"></a>

@@ -33,19 +33,23 @@ https://inspire-mif.github.io/technical-guidelines/data/so/dataspecification_so.
 | Name | Type | Constraints | Description |
 |------|------|-------------|-------------|
 | `id` | `INTEGER` | PRIMARY KEY | Primary Key of the Table. |
-| `guid` | `TEXT` |  | Universally unique identifier. |
+| `guid` | `TEXT` | UNIQUE | Universally unique identifier. |
 | `wrbversion` | `TEXT` | NOT NULL, DEFAULT 'https://inspire.ec.europa.eu/codelist/WRBReferenceSoilGroupValue' | Indicates the WRB classification version. |
 | `qualifierplace` | `TEXT` | NOT NULL | Attribute to indicate the placement of the Qualifier with regard to the WRB reference soil group (RSG). The placement can be in front of the RSG i.e. prefix or it can be behind the RSG i.e. suffix. |
 | `wrbqualifier` | `TEXT` | NOT NULL | Name element of WRB, 2nd level of classification. |
-| `wrbspecifier_1` | `TEXT` |  | First code that indicates the degree of expression of a qualifier or the depth range of which the qualifier applies. |
-| `wrbspecifier_2` | `TEXT` |  | Second code that indicates the degree of expression of a qualifier or the depth range of which the qualifier applies. |
+| `wrbspecifier_1` | `TEXT` | CHECK | First code that indicates the degree of expression of a qualifier or the depth range of which the qualifier applies. |
+| `wrbspecifier_2` | `TEXT` | CHECK | Second code that indicates the degree of expression of a qualifier or the depth range of which the qualifier applies. |
+
+> [!NOTE]
+> The combination (`wrbversion`, `qualifierplace`, `wrbqualifier`, `wrbspecifier_1`, `wrbspecifier_2`) is `UNIQUE`.  
+> `CHECK` constraints on the specifiers: `wrbspecifier_2` can be provided only if `wrbspecifier_1` is provided; if both are provided, `wrbspecifier_1` and `wrbspecifier_2` must be different.
 
 
 ### Table Identifiers
 In this table, the primary key is the *id* field (integer, auto-incrementing).  
 There is also a text field named **GUID**, which stores a *UUID* (Universally Unique Identifier) compliant with RFC 4122.
 
-Although GUID is not mandatory at the schema level (it is not declared NOT NULL), its functional requirement is enforced by two triggers:
+Although GUID is not mandatory at the schema level (it is not declared NOT NULL), it is declared `UNIQUE` and its functional requirement is enforced by two triggers:
 - **wrbqualifiergrouptypeguid (INSERT)** trigger: if GUID is missing or empty, a correctly formatted UUID is generated and inserted automatically.
 - **wrbqualifiergrouptypeguidupdate (UPDATE)** trigger: prevents any modification of GUID after insertion, making it immutable (effectively behaving as a stable key).  
 
@@ -55,7 +59,7 @@ Any foreign keys (FK) from other tables reference this table’s GUID field rath
 
 ### Coded Fields
 
-The **`qualifierplace`**,**`wrbqualifier`**, **`wrbspecifier_1`** and **`wrbspecifier_2`** fields are **coded fields**(*codelist-based attribute*), meaning that they can only contain values belonging to a predefined **codelists**, in accordance with the INSPIRE specifications.
+The **`wrbversion`**, **`qualifierplace`**, **`wrbqualifier`**, **`wrbspecifier_1`** and **`wrbspecifier_2`** fields are **coded fields**(*codelist-based attribute*), meaning that they can only contain values belonging to a predefined **codelists**, in accordance with the INSPIRE specifications. `wrbversion` is an internal codelist used to select the year of the WRB classification (see the [documentation](codelist.md)).
 
 
 > [!WARNING]
@@ -75,7 +79,7 @@ in accordance with the adopted conceptual model.
 #### Validation and Data Entry
 
 The semantic and syntactic validation of the inserted values is enforced at the database level through dedicated **control triggers** 
-(i_qualifierplace/u_qualifierplace/i_wrbqualifier/u_wrbqualifier/i_wrbspecifier_1/u_wrbspecifier_1/i_wrbspecifier_2/u_wrbspecifier_2), ensuring compliance with the defined codelists.
+(i_qualifierplace/u_qualifierplace/i_wrbqualifier/u_wrbqualifier/i_wrbspecifier_1/u_wrbspecifier_1/i_wrbspecifier_2/u_wrbspecifier_2/i_wrbqualversion/u_wrbqualversion), ensuring compliance with the defined codelists.
 
 > [!IMPORTANT]
 >During data entry via the **QGIS interface**, users are supported by **dropdown menus** that display only the valid codes for the selected field.
@@ -90,7 +94,13 @@ The semantic and syntactic validation of the inserted values is enforced at the 
 - `wrbqualifiergroup_profile.guid_wrbqualifiergrouptype` → `wrbqualifiergrouptype.guid` (**ON UPDATE** CASCADE, **ON DELETE** CASCADE)
 
 ### Indexes
-- None
+
+| Name | Unique | Columns | Origin | Partial |
+|------|--------|---------|--------|---------|
+| `sqlite_autoindex_wrbqualifiergrouptype_1` | Yes | `guid` | `u` | No |
+| `sqlite_autoindex_wrbqualifiergrouptype_2` | Yes | `wrbversion`, `qualifierplace`, `wrbqualifier`, `wrbspecifier_1`, `wrbspecifier_2` | `u` | No |
+
+*Note:* the `sqlite_autoindex_…` indexes (origin `u`) are created automatically by SQLite to enforce the `UNIQUE` constraints declared on `guid` and on (`wrbversion`, `qualifierplace`, `wrbqualifier`, `wrbspecifier_1`, `wrbspecifier_2`).
 
 ### Triggers
 For every trigger you will find:
@@ -104,9 +114,9 @@ For every trigger you will find:
 
 
 #### `wrbqualifiergrouptypeguid` / `wrbqualifiergrouptypeguidupdate`
-**When they run:** AFTER INSERT / AFTER UPDATE OF `guid`
+**When they run:** AFTER INSERT / BEFORE UPDATE OF `guid`
 
-**What they do:** Assign GUID when missing; prevent changing it later.
+**What they do:** Assign GUID when missing (NULL or empty); prevent changing it later once it has been set.
 
 **If the check passes:** Insert writes GUID; unchanged updates proceed.
 
@@ -128,7 +138,7 @@ For every trigger you will find:
 
 **If the check passes:** Statement proceeds.
 
-**If the check fails:** Aborts with the invalid-value message.
+**If the check fails:** Aborts with: `Table wrbqualifiergrouptype: Invalid value for qualifierplace. Must be present in id of wrbqualifierplacevalue codelist.`
 
 #### `i_wrbspecifier_1/2` / `u_wrbspecifier_1/2`
 **When they run:** BEFORE INSERT / BEFORE UPDATE
@@ -137,7 +147,7 @@ For every trigger you will find:
 
 **If the check passes:** Statement proceeds.
 
-**If the check fails:** Aborts with the invalid-value message.
+**If the check fails:** Aborts with (verbatim): `Table wrbqualifiergrouptype: Invalid value for wrbversion. Must be present in id of the correct year codelist collection.`
 
 #### `i_wrbqualversion` / `u_wrbqualversion`
 **When they run:** BEFORE INSERT / BEFORE UPDATE
@@ -151,30 +161,8 @@ For every trigger you will find:
 #### `i_unique_wrbqualifiergrouptype` / `u_unique_wrbqualifiergrouptype`
 **When they run:** BEFORE INSERT / BEFORE UPDATE
 
-**What they do:** Enforce **composite uniqueness** for the tuple `(wrbversion, qualifierplace, wrbqualifier, wrbspecifier_1, wrbspecifier_2)`.
+**What they do:** Enforce **composite uniqueness** for the tuple `(wrbversion, qualifierplace, wrbqualifier, wrbspecifier_1, wrbspecifier_2)`, treating two NULL specifiers as equal (the `UNIQUE` constraint on the same columns does not detect duplicates when a specifier is NULL).
 
 **If the check passes:** Statement proceeds.
 
 **If the check fails:** Aborts with: `Duplicate entry found for wrbversion, qualifierplace, wrbqualifier, wrbspecifier_1, wrbspecifier_2.`
-
-#### `i_check_specifiers_not_equal` / `u_check_specifiers_not_equal`
-**When they run:** BEFORE INSERT / BEFORE UPDATE
-
-**What they do:** Apply two rules: (1) `wrbspecifier_1` must **not equal** `wrbspecifier_2`; (2) if `wrbspecifier_2` is not NULL, then `wrbspecifier_1` must **not be NULL**.
-
-**If the check passes:** Statement proceeds.
-
-**If the check fails:** Aborts with either `wrbspecifier_1 and wrbspecifier_2 must not be equal` or `wrbspecifier_1 must not be NULL when wrbspecifier_2 is not NULL`.
-
-
-
-
-Relationships (child → parent):
--------------------------------
-- [datastream].guid_soilderivedobject  -->  [soilderivedobject].guid  (ON UPDATE CASCADE, ON DELETE CASCADE)
-- [datastream].guid_profileelement  -->  [profileelement].guid  (ON UPDATE CASCADE, ON DELETE CASCADE)
-- [datastream].guid_soilprofile  -->  [soilprofile].guid  (ON UPDATE CASCADE, ON DELETE CASCADE)
-- [datastream].guid_soilsite  -->  [soilsite].guid  (ON UPDATE CASCADE, ON DELETE CASCADE)
-- [datastream].guid_observingprocedure  -->  [observingprocedure].guid  (ON UPDATE CASCADE, ON DELETE SET NULL)
-- [datastream].guid_observedproperty  -->  [observedproperty].guid  (ON UPDATE CASCADE, ON DELETE CASCADE)
-- [datastream].guid_sensor 

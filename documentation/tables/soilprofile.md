@@ -21,17 +21,18 @@ The boolean field **`soilprofile.isderived`** determines the profile type:
 - `0` → **Observed Soil Profile**  
 - `1` → **Derived Soil Profile**
 
-This behavior is enforced at database level through triggers.
+This behavior is enforced at database level through a `CHECK` constraint on `soilprofile` and through triggers on the related tables.
 
 ## Behavior of the `soilprofile` table per type
 
 ### Observed (`isderived = 0`)
-- **Location required**: the **`location`** column **must be NOT NULL** and must reference an existing **`soilplot.guid`**. The column is **UNIQUE**, thus a single observed profile can be associated to a given `soilplot`. Triggers reject inserts/updates that violate these rules.  
+- **Location required**: the **`location`** column **must be NOT NULL** and must reference an existing **`soilplot.guid`**. The column is **UNIQUE**, thus a single observed profile can be associated to a given `soilplot`. The `CHECK` constraint, the `UNIQUE` constraint and the foreign key reject inserts/updates that violate these rules.  
 - **Relations**: the observed profile can appear as **`guid_related`** in the `isderivedfrom` association (i.e., a derived profile is based on one or more observed profiles). Triggers ensure the referenced profile is indeed observed.  
+- **Sampling**: an observed profile cannot be changed to derived (`isderived` from `0` to `1`) if one of its profile elements is referenced by a `sampling` record; a trigger rejects the update.  
 
 
 ### Derived (`isderived = 1`)
-- **No point location**: the **`location`** column **must remain `NULL`** (non point‑located profile). Triggers prevent non‑null values.  
+- **No point location**: the **`location`** column **must remain `NULL`** (non point‑located profile). A `CHECK` constraint prevents non‑null values.  
 - **Relations**:  
   - may appear as **`guid_base`** in `isderivedfrom`, linking the derived profile to its observed sources; triggers check type coherence.  
   - may be associated with `soilbody` through `derivedprofilepresenceinsoilbody`; triggers ensure the referenced profile is derived and enforce percentage sum constraints.  
@@ -78,26 +79,32 @@ https://zenodo.org/records/13970777/files/II3-INSPIRE-Soil.pdf
 | Name | Type | Constraints | Description |
 |------|------|-------------|-------------|
 | `id` | `INTEGER` | PRIMARY KEY | Primary Key of the Table. |
-| `guid` | `TEXT` |  | Universally unique identifier. |
+| `guid` | `TEXT` | UNIQUE | Universally unique identifier. |
 | `inspireid_localid` | `TEXT` |  | A local identifier, assigned by the data provider. The local identifier is unique within the namespace, that is no other spatial object carries the same unique identifier. |
 | `inspireid_namespace` | `TEXT` |  | Namespace uniquely identifying the data source of the spatial object. |
 | `inspireid_versionid` | `TEXT` |  | The identifier of the particular version of the spatial object, with a maximum length of 25 characters. If the specification of a spatial object type with an external object identifier includes life-cycle information, the version identifier is used to distinguish between the different versions of a spatial object. Within the set of all versions of a spatial object, the version identifier is unique. |
 | `localidentifier` | `TEXT` |  | Unique identifier of the soil profile given by the data provider of the dataset. |
-| `beginlifespanversion` | `DATETIME` | NOT NULL, DEFAULT strftime('%Y-%m-%dT%H:%M:%fZ', 'now') | Date and time at which this version of the spatial object was inserted or changed in the spatial data set. |
-| `endlifespanversion` | `DATETIME` |  | Date and time at which this version of the spatial object was superseded or retired in the spatial data set. |
-| `validfrom` | `DATETIME` | NOT NULL, DEFAULT strftime('%Y-%m-%dT%H:%M:%fZ', 'now') | The time when the phenomenon started to exist in the real world. |
-| `validto` | `DATETIME` |  | The time from which the phenomenon no longer exists in the real world. |
-| `isderived` | `BOOLEAN` | NOT NULL, DEFAULT 0 | Boolean value to indicate whether the record is of Derived or Observed type. |
-| `wrbversion` | `TEXT` |  | Indicates the WRB classification version. |
-| `wrbreferencesoilgroup` | `TEXT` |  | First level of classification of the World Reference Base for Soil Resources. |
+| `beginlifespanversion` | `DATETIME` | NOT NULL, DEFAULT strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), CHECK | Date and time at which this version of the spatial object was inserted or changed in the spatial data set. |
+| `endlifespanversion` | `DATETIME` | CHECK | Date and time at which this version of the spatial object was superseded or retired in the spatial data set. |
+| `validfrom` | `DATETIME` | NOT NULL, DEFAULT strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), CHECK | The time when the phenomenon started to exist in the real world. |
+| `validto` | `DATETIME` | CHECK | The time from which the phenomenon no longer exists in the real world. |
+| `isderived` | `BOOLEAN` | NOT NULL, DEFAULT 0, CHECK | Boolean value to indicate whether the record is of Derived or Observed type. |
+| `wrbversion` | `TEXT` | CHECK | Indicates the WRB classification version. |
+| `wrbreferencesoilgroup` | `TEXT` | CHECK | First level of classification of the World Reference Base for Soil Resources. |
 | `isoriginalclassification` | `BOOLEAN` | NOT NULL, DEFAULT 1 | Boolean value to indicate whether the WRB classification system was the original classification system to describe the soil profile. |
-| `location` | `TEXT` |  | Foreign key to the SoilPlot table, guid field. |
+| `location` | `TEXT` | UNIQUE, CHECK | Foreign key to the SoilPlot table, guid field. |
+
+> [!NOTE]
+> `CHECK` constraints defined on `soilprofile`:
+> - `wrbversion` and `wrbreferencesoilgroup` must be either both NULL or both provided;
+> - `endlifespanversion` must be NULL or not earlier than `beginlifespanversion`, and `validto` must be NULL or not earlier than `validfrom`;
+> - `isderived` and `location`: a derived profile (`isderived = 1`) must have `location` NULL, an observed profile (`isderived = 0`) must have `location` NOT NULL.
 
 ### Table Identifiers
 In this table, the primary key is the *id* field (integer, auto-incrementing).  
 There is also a text field named **GUID**, which stores a *UUID* (Universally Unique Identifier) compliant with RFC 4122.
 
-Although GUID is not mandatory at the schema level (it is not declared NOT NULL), its functional requirement is enforced by two triggers:
+Although GUID is not mandatory at the schema level (it is not declared NOT NULL), it is declared `UNIQUE` and its functional requirement is enforced by two triggers:
 - **soilprofileguid (INSERT)** trigger: if GUID is missing or empty, a correctly formatted UUID is generated and inserted automatically.
 - **soilprofileguidupdate (UPDATE)** trigger: prevents any modification of GUID after insertion, making it immutable (effectively behaving as a stable key).  
 
@@ -158,7 +165,10 @@ The semantic and syntactic validation of the inserted values is enforced at the 
 
 | Name | Unique | Columns | Origin | Partial |
 |------|--------|---------|--------|---------|
-| `idx_soilprofile_isderived` | No | `isderived` | `c` | No |
+| `sqlite_autoindex_soilprofile_1` | Yes | `guid` | `u` | No |
+| `sqlite_autoindex_soilprofile_2` | Yes | `location` | `u` | No |
+
+*Note:* the `sqlite_autoindex_…` indexes (origin `u`) are created automatically by SQLite to enforce the `UNIQUE` constraints declared on `guid` and on `location`.
 
 ### Triggers
 For every trigger you will find:
@@ -173,49 +183,13 @@ For every trigger you will find:
 
 
 #### `soilprofileguid` / `soilprofileguidupdate`
-**When they run:** AFTER INSERT / AFTER UPDATE OF `guid`
+**When they run:** AFTER INSERT / BEFORE UPDATE OF `guid`
 
-**What they do:** Auto-generate a GUID at insert if missing, and prevent changing it afterwards.
+**What they do:** Auto-generate a GUID at insert if missing (NULL or empty), and prevent changing it afterwards once it has been set.
 
 **If the check passes:** Insert writes GUID; updates with unchanged GUID proceed.
 
 **If the check fails:** On change attempt, abort with: `Cannot update guid column.`
-
-#### `i_ceckvalidperiodsoilprofile` / `u_ceckvalidperiodsoilprofile`
-**When they run:** BEFORE INSERT / BEFORE UPDATE
-
-**What they do:** Ensure `validfrom` is **not after** `validto`.
-
-**If the check passes:** Statement proceeds.
-
-**If the check fails:** Aborts with: `Table soilprofile: validto must be less than validfrom`.
-
-#### `i_ceckvalidversionsoilprofile`
-**When it runs:** BEFORE INSERT
-
-**What it does:** Checks that `beginlifespanversion < endlifespanversion` (strict inequality).
-
-**If the check passes:** Insert proceeds.
-
-**If the check fails:** Aborts with: `Table soilprofile: beginlifespanversion must be less than endlifespanversion`.
-
-#### `i_ceckprofileLocation` / `u_ceckprofileLocation`
-**When they run:** BEFORE INSERT / BEFORE UPDATE
-
-**What they do:** For **derived** profiles (`isderived = 1`), require `location` to be **NULL**.
-
-**If the check passes:** Statement proceeds.
-
-**If the check fails:** Aborts with: `Table soilprofile: For DERIVED profile (isderived = 1), location must be NULL`.
-
-#### `i_ceckprofileLocationobserved` / `u_ceckprofileLocationobserved`
-**When they run:** BEFORE INSERT (both, despite the `u_` prefix)
-
-**What they do:** For **observed** profiles (`isderived = 0`), require `location` to be **NOT NULL**.
-
-**If the check passes:** Insert proceeds.
-
-**If the check fails:** Aborts with: `Table soilprofile: For OBSERVED profile (isderived = 0), location must be NOT NULL`.
 
 #### `i_wrbreferencesoilgroup` / `u_wrbreferencesoilgroup`
 **When they run:** BEFORE INSERT / BEFORE UPDATE
@@ -227,7 +201,7 @@ For every trigger you will find:
 **If the check fails:** Aborts with (verbatim): `Table soilprofile: Invalid value for wrbversion. Must be present in id of the correct year codelist collection.`
 
 #### `u_begin_today_soilprofile` / `u_begin_today_soilprofile_error`
-**When they run:** AFTER UPDATE
+**When they run:** AFTER UPDATE OF `inspireid_localid`, `inspireid_namespace`, `inspireid_versionid`, `localidentifier`, `endlifespanversion`, `validfrom`, `validto`, `isderived`, `wrbreferencesoilgroup`, `isoriginalclassification`
 
 **What they do:** Refresh `beginlifespanversion` to **now** when the record is still active; block edits when `endlifespanversion` is **past**.
 
@@ -243,4 +217,13 @@ For every trigger you will find:
 **If the check passes:** Statement proceeds.
 
 **If the check fails:** Aborts with (verbatim): `Table soilprofile: Invalid value for wrbversion. Must be present in id of wrbreferencesoilgroupvalue codelist.`
+
+#### `u_prevent_observed_profile_used_by_sampling`
+**When it runs:** BEFORE UPDATE OF `isderived`
+
+**What it does:** When an **observed** profile (`isderived = 0`) is being changed to **derived** (`isderived = 1`), checks whether at least one of its profile elements (`profileelement.ispartof = OLD.guid`) is referenced by a `sampling` record (`sampling.guid_profileelement`).
+
+**If the check passes:** Update proceeds.
+
+**If the check fails:** Aborts with: `Table soilprofile: this profile cannot be changed to Derived because one or more of its ProfileElements are referenced by Sampling.`
 

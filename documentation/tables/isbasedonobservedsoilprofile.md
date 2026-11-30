@@ -31,6 +31,9 @@ This relationship allows soil-derived objects to be based on one or more soil pr
 | `guid_soilderivedobject` | `TEXT` | NOT NULL | Foreign key to the SoilDerivedObject table, guid field. |
 | `guid_soilprofile` | `TEXT` | NOT NULL | Foreign key to the SoilProfile table, guid field. |
 
+> [!NOTE]
+> The pair (`guid_soilderivedobject`, `guid_soilprofile`) is `UNIQUE` (constraint `unicrelationibosp`): the same soil profile cannot be linked twice to the same soil-derived object.
+
 ### Relationships (as child)
 - `isbasedonobservedsoilprofile.guid_soilprofile` → `soilprofile.guid` (**ON UPDATE** CASCADE, **ON DELETE** CASCADE)
   - *Note:* delete on `soilprofile` cascades to `isbasedonobservedsoilprofile`.
@@ -41,7 +44,13 @@ This relationship allows soil-derived objects to be based on one or more soil pr
 - None
 
 ### Indexes
-- None
+
+| Name | Unique | Columns | Origin | Partial |
+|------|--------|---------|--------|---------|
+| `idx_isbasedonobserved_soilprofile` | No | `guid_soilprofile` | `c` | No |
+| `sqlite_autoindex_isbasedonobservedsoilprofile_1` | Yes | `guid_soilderivedobject`, `guid_soilprofile` | `u` | No |
+
+*Note:* the `sqlite_autoindex_…` index (origin `u`) is created automatically by SQLite to enforce the `UNIQUE` constraint `unicrelationibosp`.
 
 ### Triggers
 
@@ -62,5 +71,5 @@ For every trigger you will find:
 
 **If the check passes:** Statement proceeds.
 
-**If the check fails:** Aborts with: `Table isbasedonobservedsoilprofile : Attention, the value of the "guid_soilprofile" field cannot be inserted because profile is not of type observed`.
+**If the check fails:** Aborts with: `Table isbasedonobservedsoilprofile :  Attention, the value of the "guid_soilprofile" field  cannot be inserted because profile is not of type observed`.
 

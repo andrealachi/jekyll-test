@@ -33,7 +33,7 @@ https://inspire-mif.github.io/technical-guidelines/data/so/dataspecification_so.
 | Name | Type | Constraints | Description |
 |------|------|-------------|-------------|
 | `id` | `INTEGER` | PRIMARY KEY | Primary Key of the Table. |
-| `guid` | `TEXT` |  | Universally unique identifier. |
+| `guid` | `TEXT` | UNIQUE | Universally unique identifier. |
 | `horizonnotation` | `TEXT` | NOT NULL | Notation characterizing the soil horizon according to a specified classification system. |
 | `isoriginalclassification` | `BOOLEAN` | NOT NULL, DEFAULT 0 | Boolean value to indicate whether the specified horizon notation system was the original notation system to describe the horizon. |
 
@@ -42,7 +42,7 @@ https://inspire-mif.github.io/technical-guidelines/data/so/dataspecification_so.
 In this table, the primary key is the *id* field (integer, auto-incrementing).  
 There is also a text field named **GUID**, which stores a *UUID* (Universally Unique Identifier) compliant with RFC 4122.
 
-Although GUID is not mandatory at the schema level (it is not declared NOT NULL), its functional requirement is enforced by two triggers:
+Although GUID is not mandatory at the schema level (it is not declared NOT NULL), it is declared `UNIQUE` and its functional requirement is enforced by two triggers:
 - **otherhorizonnotationtypeguid (INSERT)** trigger: if GUID is missing or empty, a correctly formatted UUID is generated and inserted automatically.
 - **otherhorizonnotationtypeguidupdate (UPDATE)** trigger: prevents any modification of GUID after insertion, making it immutable (effectively behaving as a stable key).  
 
@@ -71,7 +71,7 @@ in accordance with the adopted conceptual model.
 
 #### Validation and Data Entry
 
-The semantic and syntactic validation of the inserted values is enforced at the database level through dedicated **control triggers** (i_horizonnotation/u_horizonnotation), ensuring compliance with the defined codelists.
+The semantic and syntactic validation of the inserted values is enforced at the database level through dedicated **control triggers** (i_otherhorizonnotationtype/u_otherhorizonnotationtype), ensuring compliance with the defined codelists.
 
 > [!IMPORTANT]
 >During data entry via the **QGIS interface**, users are supported by **dropdown menus** that display only the valid codes for the selected field.
@@ -86,7 +86,12 @@ The semantic and syntactic validation of the inserted values is enforced at the 
 - `otherhorizon_profileelement.guid_otherhorizonnotationtype` → `otherhorizonnotationtype.guid` (**ON UPDATE** CASCADE, **ON DELETE** CASCADE)
 
 ### Indexes
-- None
+
+| Name | Unique | Columns | Origin | Partial |
+|------|--------|---------|--------|---------|
+| `sqlite_autoindex_otherhorizonnotationtype_1` | Yes | `guid` | `u` | No |
+
+*Note:* the `sqlite_autoindex_…` index (origin `u`) is created automatically by SQLite to enforce the `UNIQUE` constraint declared on `guid`.
 
 ### Triggers
 For every trigger you will find:
@@ -101,9 +106,9 @@ For every trigger you will find:
 
 
 #### `otherhorizonnotationtypeguid` / `otherhorizonnotationtypeguidupdate`
-**When they run:** AFTER INSERT / AFTER UPDATE OF `guid`
+**When they run:** AFTER INSERT / BEFORE UPDATE OF `guid`
 
-**What they do:** Assign GUID at insert when missing; block changes afterwards.
+**What they do:** Assign GUID at insert when missing (NULL or empty); block changes afterwards once it has been set.
 
 **If the check passes:** Insert writes GUID; unchanged updates proceed.
 

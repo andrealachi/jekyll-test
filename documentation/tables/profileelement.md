@@ -25,16 +25,18 @@ The boolean field **`profileelement.profileelementtype`** determines the special
 - `0` → **Horizon**  
 - `1` → **Layer**
 
-
+This behaviour is enforced by database `CHECK` constraints and triggers. See the DDL for details.[^6]
 
 ## Behavior of the `profileelement` table per type
 
-> **Depth range & validity (applies to both types).** At least one of `profileelementdepthrange_uppervalue` or `profileelementdepthrange_lowervalue` must be non‑null; if both are provided, `uppervalue` must be **less than** `lowervalue` (i.e., depth increases downward).
+> **Depth range & validity (applies to both types).** At least one of `profileelementdepthrange_uppervalue` or `profileelementdepthrange_lowervalue` must be non‑null; if both are provided, `uppervalue` must be **less than** `lowervalue` (i.e., depth increases downward).[^6]
+
+> **Sampling (applies to both types).** A profile element referenced by a `sampling` record can belong only to an **observed** soil profile (`soilprofile.isderived = 0`); a trigger rejects changes of `ispartof` that would violate this rule.[^6]
 
 ### Horizon (`profileelementtype = 0`)
-- **Layer‑specific fields must be NULL**: the attributes intended for *Layer* (e.g., `layertype`, `layerrocktype`, `layergenesisprocess`, `layergenesisenviroment`, `layergenesisprocessstate`) are **forbidden** on Horizons; triggers reject inserts/updates that set them.
-- **Horizon notation is enabled**: only Horizons can be linked to horizon‑notation records (e.g., **FAO** horizon notation via `faohorizonnotationtype`, and other horizon notation via `otherhorizon_profileelement`); triggers enforce that the associated `profileelement` is a Horizon.  
-- **Belongs to a SoilProfile**: every `profileelement` (Horizon or Layer) references its parent profile via **`ispartof` → `soilprofile.guid`**.[^1]
+- **Layer‑specific fields must be NULL**: the attributes intended for *Layer* (e.g., `layertype`, `layerrocktype`, `layergenesisprocess`, `layergenesisenviroment`, `layergenesisprocessstate`) are **forbidden** on Horizons; a `CHECK` constraint rejects inserts/updates that set them.[^6]  
+- **Horizon notation is enabled**: only Horizons can be linked to horizon‑notation records (e.g., **FAO** horizon notation via `faohorizonnotationtype`, and other horizon notation via `otherhorizon_profileelement`); triggers enforce that the associated `profileelement` is a Horizon.[^6]  
+- **Belongs to a SoilProfile**: every `profileelement` (Horizon or Layer) references its parent profile via **`ispartof` → `soilprofile.guid`**.[^1][^6]
 
 ### Layer (`profileelementtype = 1`)
 - **Layer attributes allowed + domain rules**:  
@@ -43,10 +45,10 @@ The boolean field **`profileelement.profileelementtype`** determines the special
   - `layergenesisprocess` from **EventProcessValue**;  
   - `layergenesisenviroment` from **EventEnvironmentValue**;  
   - `layergenesisprocessstate` from **LayerGenesisProcessStateValue**.  
-  Triggers validate all assignments against the corresponding codelists.  
-- **Geogenic guardrails**: when `layertype` is **not** “geogenic”, the genesis‑related fields (`layerrocktype`, `layergenesis*`) **must be NULL**; dedicated triggers enforce this consistency.
-- **Horizon notation not applicable**: links to FAO/other horizon notation are **blocked** for Layers by triggers that require `profileelementtype = 0` on the target element.
-- **Belongs to a SoilProfile**: like Horizons, Layers are related to their parent profile through **`ispartof`**.[^1]
+  Triggers validate all assignments against the corresponding codelists.[^6]  
+- **Geogenic guardrails**: when `layertype` is **not** “geogenic”, the genesis‑related fields (`layerrocktype`, `layergenesis*`) **must be NULL**; a dedicated `CHECK` constraint enforces this consistency.[^6]  
+- **Horizon notation not applicable**: links to FAO/other horizon notation are **blocked** for Layers by triggers that require `profileelementtype = 0` on the target element.[^6]  
+- **Belongs to a SoilProfile**: like Horizons, Layers are related to their parent profile through **`ispartof`**.[^1][^6]
 
 >[!WARNING]
 > Records that do not comply with the defined constraints **shall be rejected by the system and shall not be persisted** in the GeoPackage.
@@ -65,7 +67,8 @@ https://inspire.ec.europa.eu/featureconcept/ProfileElement:1
 [^5]: **INSPIRE Soil — Overview slide deck (Site–Plot–Profile–Horizon/Layer)**.  
 https://zenodo.org/records/13970777/files/II3-INSPIRE-Soil.pdf
 
-
+[^6]: **Database schema (DDL) — tables, constraints & triggers for `profileelement`**.  
+./DDL_SO_14.sql
 
 
 <p>
@@ -90,27 +93,34 @@ https://zenodo.org/records/13970777/files/II3-INSPIRE-Soil.pdf
 | Name | Type | Constraints | Description |
 |------|------|-------------|-------------|
 | `id` | `INTEGER` | PRIMARY KEY | Primary Key of the Table. |
-| `guid` | `TEXT` |  | Universally unique identifier. |
+| `guid` | `TEXT` | UNIQUE | Universally unique identifier. |
 | `inspireid_localid` | `TEXT` |  | A local identifier, assigned by the data provider. The local identifier is unique within the namespace, that is no other spatial object carries the same unique identifier. |
 | `inspireid_namespace` | `TEXT` |  | Namespace uniquely identifying the data source of the spatial object. |
 | `inspireid_versionid` | `TEXT` |  | The identifier of the particular version of the spatial object, with a maximum length of 25 characters. If the specification of a spatial object type with an external object identifier includes life-cycle information, the version identifier is used to distinguish between the different versions of a spatial object. Within the set of all versions of a spatial object, the version identifier is unique. |
-| `profileelementdepthrange_uppervalue` | `INTEGER` |  | Upper depth of the profile element (layer or horizon) measured from the surface of a soil profile (in cm). |
-| `profileelementdepthrange_lowervalue` | `INTEGER` |  | Lower depth of the profile element (layer or horizon) measured from the surface of a soil profile (in cm). |
-| `beginlifespanversion` | `DATETIME` | NOT NULL, DEFAULT strftime('%Y-%m-%dT%H:%M:%fZ', 'now') | Date and time at which this version of the spatial object was inserted or changed in the spatial data set. |
-| `endlifespanversion` | `DATETIME` |  | Date and time at which this version of the spatial object was superseded or retired in the spatial data set. |
-| `layertype` | `TEXT` |  | Assignation of a layer according to the concept that fits its kind. |
-| `layerrocktype` | `TEXT` |  | Type of the material in which the layer developed. |
-| `layergenesisprocess` | `TEXT` |  | Last non-pedogenic process (geologic or anthropogenic) that coined the material composition and internal structure of the layer. |
-| `layergenesisenviroment` | `TEXT` |  | Setting in which the last non-pedogenic process (geologic or anthropogenic) that coined the material composition and internal structure of the layer took place. |
-| `layergenesisprocessstate` | `TEXT` |  | Indication whether the process specified in layerGenesisProcess is on-going or seized in the past. |
-| `profileelementtype` | `BOOLEAN` | NOT NULL, DEFAULT 0 | Boolean value to indicate whether the record is of Horizon or Layer type. |
+| `profileelementdepthrange_uppervalue` | `INTEGER` | CHECK | Upper depth of the profile element (layer or horizon) measured from the surface of a soil profile (in cm). |
+| `profileelementdepthrange_lowervalue` | `INTEGER` | CHECK | Lower depth of the profile element (layer or horizon) measured from the surface of a soil profile (in cm). |
+| `beginlifespanversion` | `DATETIME` | NOT NULL, DEFAULT strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), CHECK | Date and time at which this version of the spatial object was inserted or changed in the spatial data set. |
+| `endlifespanversion` | `DATETIME` | CHECK | Date and time at which this version of the spatial object was superseded or retired in the spatial data set. |
+| `layertype` | `TEXT` | CHECK | Assignation of a layer according to the concept that fits its kind. |
+| `layerrocktype` | `TEXT` | CHECK | Type of the material in which the layer developed. |
+| `layergenesisprocess` | `TEXT` | CHECK | Last non-pedogenic process (geologic or anthropogenic) that coined the material composition and internal structure of the layer. |
+| `layergenesisenviroment` | `TEXT` | CHECK | Setting in which the last non-pedogenic process (geologic or anthropogenic) that coined the material composition and internal structure of the layer took place. |
+| `layergenesisprocessstate` | `TEXT` | CHECK | Indication whether the process specified in layerGenesisProcess is on-going or seized in the past. |
+| `profileelementtype` | `BOOLEAN` | NOT NULL, DEFAULT 0, CHECK | Boolean value to indicate whether the record is of Horizon or Layer type. |
 | `ispartof` | `TEXT` | NOT NULL | Foreign key to the SoilProfile table, guid field. |
+
+> [!NOTE]
+> `CHECK` constraints defined on `profileelement`:
+> - `endlifespanversion` must be NULL or not earlier than `beginlifespanversion`;
+> - depth range: at least one of `profileelementdepthrange_uppervalue` and `profileelementdepthrange_lowervalue` must be NOT NULL; if both are provided, `profileelementdepthrange_lowervalue` must be **greater than** `profileelementdepthrange_uppervalue`;
+> - geogenic fields: unless `layertype` is `http://inspire.ec.europa.eu/codelist/LayerTypeValue/geogenic`, the fields `layerrocktype`, `layergenesisprocess`, `layergenesisenviroment` and `layergenesisprocessstate` must be NULL;
+> - horizon fields: for Horizons (`profileelementtype = 0`) all the layer-specific fields (`layertype`, `layerrocktype`, `layergenesisprocess`, `layergenesisenviroment`, `layergenesisprocessstate`) must be NULL.
 
 ### Table Identifiers
 In this table, the primary key is the *id* field (integer, auto-incrementing).  
 There is also a text field named **GUID**, which stores a *UUID* (Universally Unique Identifier) compliant with RFC 4122.
 
-Although GUID is not mandatory at the schema level (it is not declared NOT NULL), its functional requirement is enforced by two triggers:
+Although GUID is not mandatory at the schema level (it is not declared NOT NULL), it is declared `UNIQUE` and its functional requirement is enforced by two triggers:
 - **profileelementguid (INSERT)** trigger: if GUID is missing or empty, a correctly formatted UUID is generated and inserted automatically.
 - **profileelementguidupdate (UPDATE)** trigger: prevents any modification of GUID after insertion, making it immutable (effectively behaving as a stable key).  
 
@@ -157,12 +167,16 @@ The semantic and syntactic validation of the inserted values is enforced at the 
 - `datastream.guid_profileelement` → `profileelement.guid` (**ON UPDATE** CASCADE, **ON DELETE** CASCADE)
 - `faohorizonnotationtype.guid_profileelement` → `profileelement.guid` (**ON UPDATE** CASCADE, **ON DELETE** CASCADE)
 - `otherhorizon_profileelement.guid_profileelement` → `profileelement.guid` (**ON UPDATE** CASCADE, **ON DELETE** CASCADE)
+- `sampling.guid_profileelement` → `profileelement.guid` (**ON UPDATE** CASCADE, **ON DELETE** CASCADE)
 
 ### Indexes
 
 | Name | Unique | Columns | Origin | Partial |
 |------|--------|---------|--------|---------|
 | `idx_profileelement_ispartof` | No | `ispartof` | `c` | No |
+| `sqlite_autoindex_profileelement_1` | Yes | `guid` | `u` | No |
+
+*Note:* the `sqlite_autoindex_…` index (origin `u`) is created automatically by SQLite to enforce the `UNIQUE` constraint declared on `guid`.
 
 ### Triggers
 For every trigger you will find:
@@ -176,49 +190,13 @@ For every trigger you will find:
 
 
 #### `profileelementguid` / `profileelementguidupdate`
-**When they run:** AFTER INSERT / AFTER UPDATE OF `guid`
+**When they run:** AFTER INSERT / BEFORE UPDATE OF `guid`
 
-**What they do:** Generate a GUID when missing; prevent changing it later.
+**What they do:** Generate a GUID when missing (NULL or empty); prevent changing it later once it has been set.
 
 **If the check passes:** Insert writes GUID; unchanged updates proceed.
 
 **If the check fails:** On change, abort with: `Cannot update guid column.`
-
-#### `i_ceckvalidversionprofileelement`
-**When it runs:** BEFORE INSERT
-
-**What it does:** Require `beginlifespanversion < endlifespanversion`.
-
-**If the check passes:** Insert proceeds.
-
-**If the check fails:** Aborts with: `Table profileelement: beginlifespanversion must be less than endlifespanversion`.
-
-#### `i_ceckvaliddeepprofileelement` / `u_ceckvaliddeepprofileelement`
-**When they run:** BEFORE INSERT / BEFORE UPDATE
-
-**What they do:** Enforce depth-range ordering: `uppervalue` must be **less** than `lowervalue`.
-
-**If the check passes:** Statement proceeds.
-
-**If the check fails:** Aborts with: `Table profileelement: profileelementdepthrange_uppervalue must be less than profileelementdepthrange_lowervalue`.
-
-#### `i_checkgeogenicfieldsnull` / `u_checkgeogenicfieldsnotnull`
-**When they run:** BEFORE INSERT / BEFORE UPDATE
-
-**What they do:** When `layertype` is **not** geogenic (`http://inspire.ec.europa.eu/codelist/LayerTypeValue/geogenic`), the fields `layerrocktype`, `layergenesisprocess`, `layergenesisenviroment`, `layergenesisprocessstate` must all be **NULL**.
-
-**If the check passes:** Statement proceeds.
-
-**If the check fails:** Aborts with a specific message pointing to the offending field (e.g., `layerrocktype must be NULL when LayerTypeValue is not "geogenic".`).
-
-#### `i_ceckhorizonfields` / `u_ceckhorizonfields`
-**When they run:** BEFORE INSERT / BEFORE UPDATE
-
-**What they do:** For horizon-type elements (`profileelementtype = 0`), all layer-specific attributes must be **NULL**.
-
-**If the check passes:** Statement proceeds.
-
-**If the check fails:** Aborts with messages such as `layertype must be NULL when profilelement is "HORIZON".`
 
 #### `i_layertype` / `u_layertype`
 **When they run:** BEFORE INSERT / BEFORE UPDATE
@@ -263,23 +241,23 @@ For every trigger you will find:
 
 **If the check passes:** Statement proceeds.
 
-**If the check fails:** Aborts with: `Table profileelement: Invalid value for layerrocktype. Must be present in id of lithologyvalue codelist .`
-
-#### `i_check_depth_range` / `u_check_depth_range`
-**When they run:** BEFORE INSERT / BEFORE UPDATE
-
-**What they do:** Require that at least one of `profileelementdepthrange_uppervalue` or `profileelementdepthrange_lowervalue` is **not NULL** (i.e., some depth info is present).
-
-**If the check passes:** Statement proceeds.
-
-**If the check fails:** Aborts with: `At least one of profileelementdepthrange_uppervalue and profileelementdepthrange_lowervalue must not be null`.
+**If the check fails:** Aborts with: `Table profileelement: Invalid value for layerrocktype. Must be present in id of lithologyvalue codelist .` (insert) or `Table profileelement: Invalid value for layerrocktype. Must be present in id of lithologyvalue codelist.` (update).
 
 #### `u_begin_today_profileelement` / `u_begin_today_profileelement_error`
-**When they run:** AFTER UPDATE
+**When they run:** AFTER UPDATE OF `inspireid_localid`, `inspireid_namespace`, `inspireid_versionid`, `profileelementdepthrange_uppervalue`, `profileelementdepthrange_lowervalue`, `endlifespanversion`, `layertype`, `layerrocktype`, `layergenesisprocess`, `layergenesisenviroment`, `layergenesisprocessstate`, `profileelementtype`
 
 **What they do:** Refresh `beginlifespanversion` when still active; block edits if the end is **past**.
 
 **If the check passes:** Timestamp refreshed / update continues.
 
 **If the check fails:** Aborts with: `If you change record endlifespanversion must be greater than today`.
+
+#### `u_prevent_sampled_profileelement_on_derived_profile`
+**When it runs:** BEFORE UPDATE OF `ispartof`
+
+**What it does:** If the profile element is referenced by a `sampling` record (`sampling.guid_profileelement = OLD.guid`), the new parent profile (`NEW.ispartof`) must be an **observed** soil profile (`soilprofile.isderived = 0`).
+
+**If the check passes:** Update proceeds.
+
+**If the check fails:** Aborts with: `Table profileelement: a ProfileElement referenced by Sampling can belong only to an Observed SoilProfile.`
 

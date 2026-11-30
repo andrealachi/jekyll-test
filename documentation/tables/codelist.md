@@ -10,7 +10,7 @@ Codelists in the SO (Soil) INSPIRE domain are essential for ensuring a standardi
 > It includes replicates of all  SO domain valid codes extracted from the INSPIRE registry (https://inspire.ec.europa.eu/registry).
 
  
-The presence of the codelist table in the Geopackage allows forms for displaying dropdown lists, simplifying the data entry. However, up to now (12/2025), not all the mandatory items foreseen in the INSPIRE SOIL UML structure have been populated into the INSPIRE registry. For those mandatory items foreseen in the INSPIRE SOIL UML structure for which there is not yet a published codelis inside the INSPIRE registry, that is, for `WRBdiagnostichorizon`, `ProcessParameterNameValue`,`WRBReferenceSoilGroupValue (2014)`,`WRBReferenceSoilGroupValue (2022)`,`WRBQualifierValue (2022)` and `RBSpecifierValue (2022)`, we made reference to other officially mainatined controlled vocabularies by means of URI.
+The presence of the codelist table in the Geopackage allows forms for displaying dropdown lists, simplifying the data entry. However, up to now (12/2025), not all the mandatory items foreseen in the INSPIRE SOIL UML structure have been populated into the INSPIRE registry. For those mandatory items foreseen in the INSPIRE SOIL UML structure for which there is not yet a published codelis inside the INSPIRE registry, that is, for `WRBdiagnostichorizon`, `ProcessParameterNameValue`,`WRBReferenceSoilGroupValue (2014)`,`WRBReferenceSoilGroupValue (2022)`, `WRBQualifierValue (2014)`, `WRBQualifierValue (2022)`, `WRBSpecifierValue (2014)` and `WRBSpecifierValue (2022)`, we made reference to other officially mainatined controlled vocabularies by means of URI.
  
 Moreover, internal codelists have also been added to the overmentioned table to manage forms more efficiently.
 INSPIRE registry
@@ -76,7 +76,7 @@ https://www.w3.org/TR/vocab-ssn/
 
 | Name | Type | Constraints | Description |
 |------|------|-------------|-------------|
-| `id` | `TEXT` |  | Codelist Voice Uri, and Primary Key of the Table. |
+| `id` | `TEXT` |  | Codelist Voice Uri. No Primary Key is declared on this table: the pair (`collection`, `id`) is unique, as enforced by the unique index `idx_codelist_collection_id`. |
 | `label` | `TEXT` |  | A word or phrase used to name or describe something, often to identify or classify it. |
 | `collection` | `TEXT` |  | Structured set of related elements, which share common characteristics and are managed with unique and persistent identifiers. |
 
@@ -90,7 +90,8 @@ https://www.w3.org/TR/vocab-ssn/
 
 | Name | Unique | Columns | Origin | Partial |
 |------|--------|---------|--------|---------|
-| `idx_codelist_collection_id` | No | `collection`, `id` | `c` | No |
+| `idx_codelist_collection_id` | Yes | `collection`, `id` | `c` | No |
+| `idx_codelist_id` | No | `id` | `c` | No |
 
 ### Triggers
 - None
@@ -123,7 +124,7 @@ The following table lists the available values for the **`wrbversion`** **intern
 | ID (URI) | Label | Collection |
 |----------|-------|----------|
 | https://inspire.ec.europa.eu/codelist/WRBReferenceSoilGroupValue | WRB 2006 | wrbversion |
-| https://agroportal.lirmm.fr/ontologies/WRB_2014-2015 | WRB 2014 | wrbversion |
+| http://stats-class.fao.uniroma2.it/WRB/v2014/rsg.html | WRB 2014 | wrbversion |
 | https://obrl-soil.github.io/wrbsoil2022/ | WRB 2022 | wrbversion |
 
 Codelists used for the `wrbreferencesoilgroup` field depending on the selected wrbversion.
@@ -138,8 +139,8 @@ Codelists used for the `wrbreferencesoilgroup` field depending on the selected w
 
 **Field:** `wrbreferencesoilgroup`  
 **Codelist:** `WRBReferenceSoilGroupValue (2014)`  
-**Codelist Authority:** AGROPORTAL  
-**Codelist URL:** https://agroportal.lirmm.fr/ontologies/AGROVOC/
+**Codelist Authority:** WRB 2014-2015  
+**Codelist URL:** http://stats-class.fao.uniroma2.it/WRB/v2014/rsg.html
 
 **Field:** `wrbreferencesoilgroup`  
 **Codelist:** `WRBReferenceSoilGroupValue (2022)`  
@@ -189,17 +190,17 @@ Codelists used for the `wrbreferencesoilgroup` field depending on the selected w
 ### Table: faohorizonnotationtype
 
 **Fields:** `faohorizonmaster_1` - `faohorizonmaster_2`  
-**Codelist:** `FAOHorizonMaster`  
+**Codelist:** `FAOHorizonMasterValue`  
 **Codelist Authority:** INSPIRE  
 **Codelist URL:** https://inspire.ec.europa.eu/codelist/FAOHorizonMasterValue
 
 **Fields:** `faohorizonsubordinate_1` - `faohorizonsubordinate_2`  - `faohorizonsubordinate_3`   
-**Codelist:** `FAOHorizonSubordinate`  
+**Codelist:** `FAOHorizonSubordinateValue`  
 **Codelist Authority:** INSPIRE  
 **Codelist URL:** https://inspire.ec.europa.eu/codelist/FAOHorizonSubordinateValue
 
 **Field:** `faoprime`  
-**Codelist:** `FAOPrime`  
+**Codelist:** `FAOPrimeValue`  
 **Codelist Authority:** INSPIRE  
 **Codelist URL:** http://inspire.ec.europa.eu/codelist/FAOPrimeValue
 
@@ -213,6 +214,9 @@ Codelists used for the `wrbreferencesoilgroup` field depending on the selected w
 
 
 ### Table: wrbqualifiergrouptype
+
+**Field:** `wrbversion`  
+**Codelist:** `wrbversion` (internal codelist, see the `soilprofile` table above)  
 
 **Field:** `qualifierplace`  
 **Codelist:** `WRBQualifierPlaceValue`  
@@ -230,7 +234,7 @@ Codelists used for the `wrbreferencesoilgroup` field depending on the selected w
 **Codelist URL:** https://obrl-soil.github.io/wrbsoil2022/
 
 **Field:** `wrbqualifier`  
-**Codelist:** `WRBSpecifierValue (2014)`  
+**Codelist:** `WRBQualifierValue (2014)`  
 **Codelist Authority:** WRB 2014-2015  
 **Codelist URL:** http://stats-class.fao.uniroma2.it/wrbsoil2014/
 
@@ -295,20 +299,21 @@ For each element in the codespace:
 > [!IMPORTANT]
 > The value of the `collection` element **SHALL be equal** to, and reference, the same URI defined in the `id` field of the top-level codespace list.
 
+> [!NOTE]
+> The pair (`collection`, `id`) must be unique: the `codelist` table has a unique index on these two columns, so inserting the same `id` twice within the same `collection` is rejected by the database.
+
 **Example:**
 ```sql
-INSERT INTO codelist (id, label, collection) 
-VALUES('http://w3id.org/glosis/model/codelists/coatingNatureValueCode-C',  
-	   'Clay',                
-	   'http://w3id.org/glosis/model/codelists/coatingNatureValueCode'),
-INSERT INTO "codelist" (id, label, collection) 
-VALUES ('http://w3id.org/glosis/model/codelists/coatingNatureValueCode-CC', 
-		'Calcium carbonate', 
-		'http://w3id.org/glosis/model/codelists/coatingNatureValueCode'),
-INSERT INTO "codelist" (id, label, collection) 
-VALUES ('http://w3id.org/glosis/model/codelists/coatingNatureValueCode-CH', 
-		'Clay and humus (organic matter)', 
-		'http://w3id.org/glosis/model/codelists/coatingNatureValueCode');
+INSERT INTO codelist (id, label, collection)
+VALUES ('http://w3id.org/glosis/model/codelists/coatingNatureValueCode-C',
+        'Clay',
+        'http://w3id.org/glosis/model/codelists/coatingNatureValueCode'),
+       ('http://w3id.org/glosis/model/codelists/coatingNatureValueCode-CC',
+        'Calcium carbonate',
+        'http://w3id.org/glosis/model/codelists/coatingNatureValueCode'),
+       ('http://w3id.org/glosis/model/codelists/coatingNatureValueCode-CH',
+        'Clay and humus (organic matter)',
+        'http://w3id.org/glosis/model/codelists/coatingNatureValueCode');
 ```
 ### Resulting Table Structure
 After executing the above statements, the codelist table will look like this:

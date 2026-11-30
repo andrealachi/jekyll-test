@@ -24,7 +24,7 @@ Since both `guid_observedproperty` in `datastream` and the fields `name` and `de
    - Required: `code_unitofmeasure` (unit of measure).
    - Forbidden: `codespace`.
    - Optional: `value_min` and `value_max`.
-   - Additional constraint: if both are present, `value_max > value_min`.
+   - Additional constraint: if both are present, `value_max >= value_min`.
 
 2. **type = Category**
    - Forbidden: `code_unitofmeasure`, `value_min`, and `value_max`.
@@ -39,11 +39,19 @@ Since both `guid_observedproperty` in `datastream` and the fields `name` and `de
 5. **type = Count**
    - Forbidden: `code_unitofmeasure`, `codespace`.
    - Optional: `value_min` and `value_max`.
-   - Additional constraint: if both are present, `value_max > value_min`.
+   - Additional constraints: if both are present, `value_max >= value_min`; if present, each bound must be integral in value (e.g. `3.0` is accepted).
 <p>&nbsp;</p>
 
 >[!CAUTION]
-> A set of triggers ensures that the **ResultType** is populated in accordance with the rules described above, **preventing the insertion or update of records** that do not comply with those rules.
+> A set of `CHECK` constraints defined on the `datastream` table, together with the triggers described below, ensures that the **ResultType** is populated in accordance with the rules described above, **preventing the insertion or update of records** that do not comply with those rules.
+
+**Table-level `CHECK` constraints on `datastream`.** The following rules are enforced directly in the table definition:
+- **Type and combinations:** `type` must be one of `Quantity`, `Category`, `Boolean`, `Count`, `Text`; `code_unitofmeasure`, `codespace`, `value_min` and `value_max` must be populated or empty according to the combinations listed above.
+- **Bounds:** if both `value_min` and `value_max` are provided, `value_max >= value_min` (equal bounds are allowed); for `type = Count`, each provided bound must be integral in value.
+- **Feature of interest:** exactly one among `guid_soilsite`, `guid_soilprofile`, `guid_profileelement`, `guid_soilderivedobject` and `guid_sample` must be populated.
+- **Phenomenon time:** `phenomenontime_start` and `phenomenontime_end` must be either both NULL or both provided, with `phenomenontime_end >= phenomenontime_start`.
+- **Result time:** `resulttime_start` and `resulttime_end` must be either both NULL or both provided, with `resulttime_end > resulttime_start`.
+- **URI format:** when not NULL, `definition` and `codespace` must be well-formed URIs (text without leading/trailing spaces or whitespace characters, starting with `http://`, `https://` or `ftp://` (case-insensitive), followed by a non-empty authority that does not end with a dot).
 
 ## Phenomenon-time synchronization (`observation`)
 
@@ -55,7 +63,7 @@ Since both `guid_observedproperty` in `datastream` and the fields `name` and `de
 
 In this way, the `datastream` always reflects the **earliest** phenomenon start time and the **latest** phenomenon end time, as computed directly from the rows in the `observation` table.
 
-**Outcome of the checks:** no application-level errors are raised; these triggers do not block operations and are solely responsible for **keeping the temporal fields of the `datastream` in sync** with the values stored in `observation`.
+**Outcome of the checks:** the triggers raise no application-level errors of their own and are solely responsible for **keeping the temporal fields of the `datastream` in sync** with the values stored in `observation`. The `UPDATE` they perform on `datastream` is however subject to the table-level `CHECK` on the phenomenon time (both fields NULL or both provided, with `phenomenontime_end >= phenomenontime_start`): an observation that would leave the datastream with an end earlier than its start (e.g. an observation whose `phenomenontime_end` precedes its `phenomenontime_start`, when it determines the datastream window) is rejected with a `CHECK constraint failed` error.
 
 > [!NOTE]
 > this mechanism is **fully automated**. No manual intervention is required, as the system transparently handles the **synchronisation of temporal attributes** based on the current set of observations.
@@ -86,38 +94,39 @@ In this way, the `datastream` always reflects the **earliest** phenomenon start 
 | Name | Type | Constraints | Description |
 |------|------|-------------|-------------|
 | `id` | `INTEGER` | PRIMARY KEY | A unique, read-only attribute that serves as an identifier for the entity. |
-| `guid` | `TEXT` |  | Universally unique identifier. |
+| `guid` | `TEXT` | UNIQUE | Universally unique identifier. |
 | `name` | `TEXT` | NOT NULL | A property provides a label for Datastream entity, commonly a descriptive name. |
-| `definition` | `TEXT` |  | The URI linking the Datastream to an external definition. Dereferencing this URI SHOULD result in a representation of the definition of the Datastream. |
+| `definition` | `TEXT` | CHECK | The URI linking the Datastream to an external definition. Dereferencing this URI SHOULD result in a representation of the definition of the Datastream. |
 | `description` | `TEXT` |  | The description of the Datastream entity. |
-| `type` | `TEXT` | NOT NULL | The type attribute defines the type of the result and has the value Quantity. |
-| `codespace` | `TEXT` |  | The codespace defines the reference framework that specifies the set of valid values which can be used as results. It ensures that the meaning of each code is interpreted correctly within a given context. |
-| `code_unitofmeasure` | `TEXT` |  | Foreign key to the Unit Of Measue table, code field.. |
-| `value_min` | `REAL` |  | The minimum value defines the lowest numerical limit allowed within the data domain.. |
-| `value_max` | `REAL` |  | The maximum value defines the highest numerical limit allowed within the data domain. |
-| `phenomenontime_start` | `DATETIME` |  | The start date of the temporal interval of the phenomenon times of all observations belonging to this Datastream. This is usually generated by the server. |
-| `phenomenontime_end` | `DATETIME` |  | The end date of the temporal interval of the phenomenon times of all observations belonging to this Datastream. This is usually generated by the server. |
-| `resulttime_start` | `DATETIME` |  | The start date of the temporal interval of the result times of all observations belonging to this Datastream. This is usually generated by the server. |
-| `resulttime_end` | `DATETIME` |  | The end date of the temporal interval of the result times of all observations belonging to this Datastream. This is usually generated by the server.. |
+| `type` | `TEXT` | NOT NULL, CHECK | The type attribute defines the type of the result. Allowed values: `Quantity`, `Category`, `Boolean`, `Count`, `Text`. |
+| `codespace` | `TEXT` | CHECK | The codespace defines the reference framework that specifies the set of valid values which can be used as results. It ensures that the meaning of each code is interpreted correctly within a given context. |
+| `code_unitofmeasure` | `TEXT` | CHECK | Foreign key to the Unit Of Measure table, code field. |
+| `value_min` | `REAL` | CHECK | The minimum value defines the lowest numerical limit allowed within the data domain.. |
+| `value_max` | `REAL` | CHECK | The maximum value defines the highest numerical limit allowed within the data domain. |
+| `phenomenontime_start` | `DATETIME` | CHECK | The start date of the temporal interval of the phenomenon times of all observations belonging to this Datastream. This is usually generated by the server. |
+| `phenomenontime_end` | `DATETIME` | CHECK | The end date of the temporal interval of the phenomenon times of all observations belonging to this Datastream. This is usually generated by the server. |
+| `resulttime_start` | `DATETIME` | CHECK | The start date of the temporal interval of the result times of all observations belonging to this Datastream. This is usually generated by the server. |
+| `resulttime_end` | `DATETIME` | CHECK | The end date of the temporal interval of the result times of all observations belonging to this Datastream. This is usually generated by the server.. |
 | `properties` | `TEXT` |  | mime type: 'application/json'. A JSON Object containing user-annotated properties as key-value pairs. |
 | `guid_thing` | `TEXT` | | Foreign key to the Thing table, guid field. |
 | `guid_sensor` | `TEXT` | NOT NULL | Foreign key to the Sensor table, guid field. |
 | `guid_observedproperty` | `TEXT` | NOT NULL | Foreign key to the Observed Property table, guid field. |
 | `guid_observingprocedure` | `TEXT` |  | Foreign key to the Observing Procedure table, guid field. |
-| `guid_soilsite` | `TEXT` |  | Foreign key to the Soil Site table, guid field. |
-| `guid_soilprofile` | `TEXT` |  | Foreign key to the Soil Profile table, guid field. |
-| `guid_profileelement` | `TEXT` |  | Foreign key to the Profile Elemen table, guid field. |
-| `guid_soilderivedobject` | `TEXT` |  | Foreign key to the Soil Derived Object table, guid field. |
-| `guid_sample` | `TEXT` |  | Foreign key to the Sample table, guid field. |
+| `guid_soilsite` | `TEXT` | CHECK | Foreign key to the Soil Site table, guid field. |
+| `guid_soilprofile` | `TEXT` | CHECK | Foreign key to the Soil Profile table, guid field. |
+| `guid_profileelement` | `TEXT` | CHECK | Foreign key to the Profile Element table, guid field. |
+| `guid_soilderivedobject` | `TEXT` | CHECK | Foreign key to the Soil Derived Object table, guid field. |
+| `guid_sample` | `TEXT` | CHECK | Foreign key to the Sample table, guid field. |
 
 > [!NOTE]
-> Exactly one Feature of Interest must be specified for each Datastream by populating one, and only one, of the following fields: `guid_soilsite`, `guid_soilprofile`, `guid_profileelement`, `guid_soilderivedobject`, or `guid_sample`.
+> The columns marked `CHECK` are subject to the table-level `CHECK` constraints described in the section *Rules Applied to Fields Describing ResultType*.
+
 
 ### Table Identifiers
 In this table, the primary key is the *id* field (integer, auto-incrementing).  
 There is also a text field named **GUID**, which stores a *UUID* (Universally Unique Identifier) compliant with RFC 4122.
 
-Although GUID is not mandatory at the schema level (it is not declared NOT NULL), its functional requirement is enforced by two triggers:
+Although GUID is not mandatory at the schema level (it is not declared NOT NULL), it is declared `UNIQUE` and its functional requirement is enforced by two triggers:
 - **datastreamguid (INSERT)** trigger: if GUID is missing or empty, a correctly formatted UUID is generated and inserted automatically.
 - **datastreamguidupdate (UPDATE)** trigger: prevents any modification of GUID after insertion, making it immutable (effectively behaving as a stable key).  
 
@@ -127,6 +136,8 @@ Any foreign keys (FK) from other tables reference this table’s GUID field rath
 > **GUID management** is handled by database triggers, which ensure their automatic generation at the time of record insertion, **without any user involvement**.
 
 ### Relationships (as child)
+- `datastream.guid_sample` → `sample.guid` (**ON UPDATE** CASCADE, **ON DELETE** CASCADE)
+  - *Note:* delete on `sample` cascades to `datastream`.
 - `datastream.guid_soilderivedobject` → `soilderivedobject.guid` (**ON UPDATE** CASCADE, **ON DELETE** CASCADE)
   - *Note:* delete on `soilderivedobject` cascades to `datastream`.
 - `datastream.guid_profileelement` → `profileelement.guid` (**ON UPDATE** CASCADE, **ON DELETE** CASCADE)
@@ -135,8 +146,6 @@ Any foreign keys (FK) from other tables reference this table’s GUID field rath
   - *Note:* delete on `soilprofile` cascades to `datastream`.
 - `datastream.guid_soilsite` → `soilsite.guid` (**ON UPDATE** CASCADE, **ON DELETE** CASCADE)
   - *Note:* delete on `soilsite` cascades to `datastream`.
-- `datastream.guid_sample` → `sample.guid` (**ON UPDATE** CASCADE, **ON DELETE** CASCADE)
-  - *Note:* delete on `sample` cascades to `datastream`.
 - `datastream.guid_observingprocedure` → `observingprocedure.guid` (**ON UPDATE** CASCADE, **ON DELETE** SET NULL)
 - `datastream.guid_observedproperty` → `observedproperty.guid` (**ON UPDATE** CASCADE, **ON DELETE** CASCADE)
   - *Note:* delete on `observedproperty` cascades to `datastream`.
@@ -146,7 +155,6 @@ Any foreign keys (FK) from other tables reference this table’s GUID field rath
   - *Note:* delete on `thing` cascades to `datastream`.
 - `datastream.code_unitofmeasure` → `unitofmeasure.code` (**ON UPDATE** CASCADE, **ON DELETE** CASCADE)
   - *Note:* delete on `unitofmeasure` cascades to `datastream`.
-
 
 ### Referenced by (as parent)
 - `observation.guid_datastream` → `datastream.guid` (**ON UPDATE** CASCADE, **ON DELETE** CASCADE)
@@ -160,8 +168,15 @@ Any foreign keys (FK) from other tables reference this table’s GUID field rath
 | `idx_ds_guid_soilprofile` | No | `guid_soilprofile` | `c` | No |
 | `idx_ds_guid_profileelement` | No | `guid_profileelement` | `c` | No |
 | `idx_ds_guid_soilderivedobject` | No | `guid_soilderivedobject` | `c` | No |
+| `idx_ds_guid_sample` | No | `guid_sample` | `c` | No |
+| `idx_ds_guid_thing` | No | `guid_thing` | `c` | No |
+| `idx_ds_guid_sensor` | No | `guid_sensor` | `c` | No |
+| `idx_ds_guid_observedproperty` | No | `guid_observedproperty` | `c` | No |
+| `idx_ds_code_unitofmeasure` | No | `code_unitofmeasure` | `c` | No |
 | `idx_datastream_type` | No | `type` | `c` | No |
-| `idx_datastream_guid_sample` | No | `guid_sample` | `c` | No |
+| `sqlite_autoindex_datastream_1` | Yes | `guid` | `u` | No |
+
+*Note:* the `sqlite_autoindex_…` index (origin `u`) is created automatically by SQLite to enforce the `UNIQUE` constraint declared on `guid`.
 
 ### Triggers
 For every trigger you will find:
@@ -175,9 +190,9 @@ For every trigger you will find:
 
 
 #### `datastreamguid` / `datastreamguidupdate`
-**When they run:** AFTER INSERT / AFTER UPDATE OF `guid`
+**When they run:** AFTER INSERT / BEFORE UPDATE OF `guid`
 
-**What they do:** Assign GUID on insert when missing; prevent changing it later.
+**What they do:** Assign GUID on insert when missing (NULL or empty); prevent changing it later once it has been set.
 
 **If the check passes:** Insert writes GUID; unchanged updates proceed.
 
@@ -190,7 +205,7 @@ For every trigger you will find:
 
 **If the check passes:** Statement proceeds.
 
-**If the check fails:** Aborts with: `Insert denied: the (guid_observingprocedure, guid_observedproperty) pair is not registered in obsprocedure_obsdproperty`.
+**If the check fails:** Aborts with: `Insert denied: the (guid_observingprocedure, guid_observedproperty) pair is not registered in obsprocedure_obsdproperty.` (on insert) or `Update denied: the (guid_observingprocedure, guid_observedproperty) pair is not registered in obsprocedure_obsdproperty.` (on update).
 
 #### `i_codespace` / `u_codespace`
 **When they run:** BEFORE INSERT / BEFORE UPDATE
@@ -199,25 +214,7 @@ For every trigger you will find:
 
 **If the check passes:** Statement proceeds.
 
-**If the check fails:** Aborts with: `Table datastream: Invalid value for codespace. Must be present in id of Category codelist`.
-
-#### `datastream_bi_bounds_consistency` / `datastream_bu_bounds_consistency`
-**When they run:** BEFORE INSERT / BEFORE UPDATE
-
-**What they do:** When both bounds are provided, require `value_min <= value_max`.
-
-**If the check passes:** Statement proceeds.
-
-**If the check fails:** Aborts with: `Datastream bounds: value_min must be less than or equal to value_max when both are provided`.
-
-#### `datastream_bi_count_bounds_are_integers` / `datastream_bu_count_bounds_are_integers`
-**When they run:** BEFORE INSERT / BEFORE UPDATE (type-specific)
-
-**What they do:** If `type = 'Count'` and bounds are provided, require each bound to be **integral in value**.
-
-**If the check passes:** Statement proceeds.
-
-**If the check fails:** Aborts with: `Type Count: value_min must be an integer (numerically integral).` or `Type Count: value_max must be an integer (numerically integral).`
+**If the check fails:** Aborts with: `Table datastream: Invalid value for codespace. Must be present in id of Category codelist.`
 
 #### `datastream_bu_bounds_validate_observations`
 **When it runs:** BEFORE UPDATE OF `value_min`, `value_max`
@@ -226,10 +223,10 @@ For every trigger you will find:
 
 **If the check passes:** Update proceeds.
 
-**If the check fails:** Aborts with: `Bounds update rejected: some existing observations have result_real below the new value_min.` or `... above the new value_max`.
+**If the check fails:** Aborts with: `Bounds update rejected: some existing observations have result_real below the new value_min.` or `Bounds update rejected: some existing observations have result_real above the new value_max.`
 
 #### Observation-type enforcement (`observation_bi_type_constraints` / `observation_bu_type_constraints`)
-**When they run:** BEFORE INSERT / BEFORE UPDATE on `observation`
+**When they run:** BEFORE INSERT / BEFORE UPDATE OF `result_text`, `result_real`, `result_boolean`, `guid_datastream` on `observation`
 
 **What they do:** Read the linked datastream (`guid_datastream`) and enforce the **shape** of result fields and bounds:
 - **Quantity**: `result_real` **NOT NULL**; `result_text` and `result_boolean` **NULL**; apply bounds when present.

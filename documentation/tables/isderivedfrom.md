@@ -40,6 +40,9 @@ The relationship is therefore **many-to-many (N:M)** between derived and observe
 | `guid_base` | `TEXT` | NOT NULL | Foreign key to the SoilProfile table, guid field. - Derived Soil Profile. |
 | `guid_related` | `TEXT` | NOT NULL | Foreign key to the SoilProfile table, guid field. - Observed Soil Profile. |
 
+> [!NOTE]
+> The pair (`guid_base`, `guid_related`) is `UNIQUE` (constraint `unicrelationidf`): the same derived/observed profile link cannot be inserted twice.
+
 ### Relationships (as child)
 - `isderivedfrom.guid_related` → `soilprofile.guid` (**ON UPDATE** CASCADE, **ON DELETE** CASCADE)
   - *Note:* delete on `soilprofile` cascades to `isderivedfrom`.
@@ -50,7 +53,13 @@ The relationship is therefore **many-to-many (N:M)** between derived and observe
 - None
 
 ### Indexes
-- None
+
+| Name | Unique | Columns | Origin | Partial |
+|------|--------|---------|--------|---------|
+| `idx_isderivedfrom_guid_related` | No | `guid_related` | `c` | No |
+| `sqlite_autoindex_isderivedfrom_1` | Yes | `guid_base`, `guid_related` | `u` | No |
+
+*Note:* the `sqlite_autoindex_…` index (origin `u`) is created automatically by SQLite to enforce the `UNIQUE` constraint `unicrelationidf`.
 
 ### Triggers
 For every trigger you will find:
@@ -70,7 +79,7 @@ For every trigger you will find:
 
 **If the check passes:** Statement proceeds.
 
-**If the check fails:** Aborts with: `Table isderivedfrom: Attention, the value of the "guid_base" field in the "isderivedfrom" table cannot be inserted because profile is not of type derived`.
+**If the check fails:** Aborts with: `Table isderivedfrom:  Attention, the value of the "guid_base" field in the "isderivedfrom" table cannot be inserted because profile is not of type derived`.
 
 #### `i_checkisobserved` / `u_checkisobserved`
 **When they run:** BEFORE INSERT / BEFORE UPDATE
@@ -79,5 +88,5 @@ For every trigger you will find:
 
 **If the check passes:** Statement proceeds.
 
-**If the check fails:** Aborts with: `Table isderivedfrom: Attention, the value of the "guid_related" field in the "isderivedfrom" table cannot be inserted because profile is not of type observed`.
+**If the check fails:** Aborts with: `Table isderivedfrom:  Attention, the value of the "guid_related" field in the "isderivedfrom" table cannot be inserted because profile is not of type observed`.
 

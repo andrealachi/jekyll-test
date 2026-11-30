@@ -41,17 +41,19 @@ https://inspire-mif.github.io/technical-guidelines/data/so/dataspecification_so.
 | Name | Type | Constraints | Description |
 |------|------|-------------|-------------|
 | `id` | `INTEGER` | PRIMARY KEY | Primary Key of the Table. |
-| `guid` | `TEXT` |  | Universally unique identifier. |
+| `guid` | `TEXT` | UNIQUE | Universally unique identifier. |
 | `inspireid_localid` | `TEXT` |  | A local identifier, assigned by the data provider. The local identifier is unique within the namespace, that is no other spatial object carries the same unique identifier. |
 | `inspireid_namespace` | `TEXT` |  | Namespace uniquely identifying the data source of the spatial object. |
 | `inspireid_versionid` | `TEXT` |  | The identifier of the particular version of the spatial object, with a maximum length of 25 characters. If the specification of a spatial object type with an external object identifier includes life-cycle information, the version identifier is used to distinguish between the different versions of a spatial object. Within the set of all versions of a spatial object, the version identifier is unique. |
 
+> [!NOTE]
+> The geometry of a soil derived object is **not** stored in this table: it is managed in the separate table `soilderivedobject_geom` (field `geometry`), which references this table through `soilderivedobject_geom.guid_soilderivedobject`. The `accessuri` attribute is no longer part of the table.
 
 ### Table Identifiers
 In this table, the primary key is the *id* field (integer, auto-incrementing).  
 There is also a text field named **GUID**, which stores a *UUID* (Universally Unique Identifier) compliant with RFC 4122.
 
-Although GUID is not mandatory at the schema level (it is not declared NOT NULL), its functional requirement is enforced by two triggers:
+Although GUID is not mandatory at the schema level (it is not declared NOT NULL), it is declared `UNIQUE` and its functional requirement is enforced by two triggers:
 - **soilderivedobjectguid (INSERT)** trigger: if GUID is missing or empty, a correctly formatted UUID is generated and inserted automatically.
 - **soilderivedobjectguidupdate (UPDATE)** trigger: prevents any modification of GUID after insertion, making it immutable (effectively behaving as a stable key).  
 
@@ -73,7 +75,12 @@ Any foreign keys (FK) from other tables reference this table’s GUID field rath
 - `soilderivedobject_geom.guid_soilderivedobject` → `soilderivedobject.guid` (**ON UPDATE** CASCADE, **ON DELETE** CASCADE)
 
 ### Indexes
-- None
+
+| Name | Unique | Columns | Origin | Partial |
+|------|--------|---------|--------|---------|
+| `sqlite_autoindex_soilderivedobject_1` | Yes | `guid` | `u` | No |
+
+*Note:* the `sqlite_autoindex_…` index (origin `u`) is created automatically by SQLite to enforce the `UNIQUE` constraint declared on `guid`.
 
 ### Triggers
 For every trigger you will find:
@@ -87,9 +94,9 @@ For every trigger you will find:
 
 
 #### `soilderivedobjectguid` / `soilderivedobjectguidupdate`
-**When they run:** AFTER INSERT / AFTER UPDATE OF `guid`
+**When they run:** AFTER INSERT / BEFORE UPDATE OF `guid`
 
-**What they do:** Auto-assign a GUID on insert when missing; prevent changing it later.
+**What they do:** Auto-assign a GUID on insert when missing (NULL or empty); prevent changing it later once it has been set.
 
 **If the check passes:** Insert assigns GUID; unchanged updates proceed.
 
