@@ -144,7 +144,7 @@ The Forms are designed to guide users in filling fields correctly:
 - **Actions** (where available) for automatic completion or quick checks.
 
 > [!WARNING]
-> QGIS version **3.44.0 – Solothurn** or higher is required.
+> QGIS version **4.2.3-Belém do Pará** or higher is required.
 
 
 ## Database Tables
