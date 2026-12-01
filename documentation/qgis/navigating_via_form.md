@@ -19,7 +19,19 @@ When there are many relationships and the available screen space is limited (dep
 <br>
 In these cases, it is recommended to:<br>
 Collapse unnecessary sections ④ to free up vertical space.<br>
-Reduce the width of the left panel (the one showing the list of records) by dragging the divider ⑤, thus reclaiming horizontal space and improving field readability.
+Reduce the width of the left panel (the one showing the list of records) by dragging the divider ⑤, thus reclaiming horizontal space and improving field readability.<br>
+<br>
+To improve navigation between related records, a set of custom buttons ⑥ has been added to selected forms. These buttons allow users to directly open the form of the related child record without manually browsing through nested subforms.
+<br>
+This functionality is particularly useful when working with complex relationships, as it provides faster access to the associated records and reduces the number of clicks required to navigate through the data structure.
+<br>
+Custom navigation buttons have been implemented for:<br>
+<br>
+<strong>Soil Plot</strong> → open the related Soil Plot record;<br>
+<strong>Soil Profile</strong> → open the related Soil Profile record;<br>
+<strong>Profile Element</strong> → open the related Profile Element record.<br>
+<br>
+By using these buttons, users can quickly move between connected features while maintaining the context of the current record, making data exploration and editing significantly more efficient.
 </p>
 <br clear="all"><br>
 
