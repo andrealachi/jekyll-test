@@ -16,7 +16,7 @@ The tool automatically performs the main required operations:
 - adds the new layer to the QGIS project;
 - adds the list of linked geometries to the SoilDerivedObject form;
 - saves the project changes whenever possible.
-- 
+
 > [!IMPORTANT]
 >The tool **is designed specifically for the QGIS project associated with the SoilWise GeoPackage**.
 It must not be used with projects or GeoPackages that have a different structure.
@@ -48,12 +48,13 @@ From the main menu, select:
 
 In some QGIS configurations, the Toolbox may already be visible in the right-hand panel.
 
-If the **Processing** menu is not available, make sure that the main Processing plugin is enabled:
-
-1. Open **Plugins → Manage and Install Plugins**.
-2. Select the **Installed** tab.
-3. Search for **Processing**.
-4. Make sure that it is enabled.
+> [!IMPORTANT]
+> If the **Processing** menu is not available, make sure that the main Processing plugin is enabled:
+>
+>1. Open **Plugins → Manage and Install Plugins**.
+>2. Select the **Installed** tab.
+>3. Search for **Processing**.
+>4. Make sure that it is enabled.
 
 ### Add the Script
 
