@@ -57,20 +57,26 @@ In some QGIS configurations, the Toolbox may already be visible in the right-han
 >4. Make sure that it is enabled.
 
 ### Add the Script
-
 A button for managing Python scripts is available at the top of the Processing Toolbox.
+
+<p>
+  <a href="../assets/script_01.webp" target="_blank">
+    <img src="../assets/script_01.webp"
+         alt="Fig.1" align="left" width="500">
+  </a>
+⑤ Open the <strong>Processing Toolbox</strong>.<br>
+⑤ Click the <strong>Scripts</strong> button in the Toolbox toolbar.<br>
+⑤ Select <strong>Add Script to Toolbox</strong>.<br>
+Locate the `create_sdo_geometry_layer.py` file.<br>
+Select the file and confirm.<br>
+⑤ Once added, the tool should appear in the following Toolbox group:<br>
+<strong>SoilWise Geopackage Tools</strong>
+</p>
+<br clear="all"><br>
 
 To add the script:
 
-1. Open the **Processing Toolbox**.
-2. Click the **Scripts** button in the Toolbox toolbar.
-3. Select **Add Script to Toolbox**.
-4. Locate the `create_sdo_geometry_layer.py` file.
-5. Select the file and confirm.
 
-Once added, the tool should appear in the following Toolbox group:
-
-**SoilWise Geopackage Tools**
 
 with the name:
 
