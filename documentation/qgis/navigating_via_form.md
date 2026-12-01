@@ -35,6 +35,21 @@ By using these buttons, users can quickly move between connected features while 
 </p>
 <br clear="all"><br>
 
+<p>
+  <a href="../assets/warning.webp" target="_blank">
+    <img src="../assets/nav_form_02.webp"
+         alt="Fig.1" align="left" width="500">
+  </a>
+When clicking the Open the Form of the Related Child button, QGIS may display the security warning shown below.<br>   
+This happens because the project contains embedded Python scripts used to open custom forms. For security reasons, QGIS requires confirmation before executing any embedded code. <br>
+  <br>
+If you trust the source of the project, click <strong>Always Trust</strong>. QGIS will remember your decision and the warning will no longer be displayed for this project. <br>
+</p>
+<br clear="all"><br>
+
+
+
+
 ## Child‑to‑Parent Navigation
 <p>
   <a href="../assets/nav_form_02.webp" target="_blank">
