@@ -13,7 +13,7 @@ Download the [model](https://github.com/soilwise-he/Geopackage-so/tree/main/geop
 This document describes a QGIS model that computes **Soil Organic Carbon (SOC)** as a **depth‑weighted value in the top 0–30 cm**. The workflow integrates datastream selection, 0–30 cm layer filtering, hierarchical joins across profile tables, weighted value computation per datastream, and final aggregation per soil plot.
 
 > [!TIP]
-> For further information on model creation and execution, consult the **official QGIS documentation** for the [Model Designer](https://docs.qgis.org/3.40/en/docs/user_manual/processing/modeler.html).
+> For further information on model creation and execution, consult the **official QGIS documentation** for the [Model Designer](https://docs.qgis.org/4.4/en/docs/user_manual/processing/modeler.html).
 
 
 ## 2) Expected Inputs
@@ -22,8 +22,8 @@ The model works **exclusively on the SoilWise GeoPackage** and uses the followin
 ## 3) Parameters / Constants
 - **Depth window:** `[0, 30]` cm.
 - **Datastream filter:**
-  - `guid_observedproperty = '09b9f784-0bee-49ee-aaae-9320e0e258f6'` - [Carorg](http://w3id.org/glosis/model/codelists/physioChemicalPropertyCode-Carorg) 
-  - `guid_observingprocedure = '9c6f5f47-352e-463b-9c4e-6320a154040a'` - [OrgC_wc-cro3-walkleyblack](http://w3id.org/glosis/model/procedure/carbonOrganicProcedure-OrgC_wc-cro3-walkleyblack)
+  - `guid_observedproperty = 'http://w3id.org/glosis/model/codelists/physioChemicalPropertyCode-Carorg'` - [Carorg](http://w3id.org/glosis/model/codelists/physioChemicalPropertyCode-Carorg) 
+  - `guid_observingprocedure = 'http://w3id.org/glosis/model/procedure/carbonOrganicProcedure-OrgC_wc-cro3-walkleyblack'` - [OrgC_wc-cro3-walkleyblack](http://w3id.org/glosis/model/procedure/carbonOrganicProcedure-OrgC_wc-cro3-walkleyblack)
 
 ## 4) Workflow (condensed)
 1. **Select datastreams** by observed property & observing procedure.

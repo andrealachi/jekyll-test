@@ -13,7 +13,7 @@ Download the [model](https://github.com/soilwise-he/Geopackage-so/tree/main/geop
 This document describes a QGIS model that computes the **mean pH per soil plot/profile** from *Observations* by selecting **pH** datastreams measured with **H₂O** procedure, normalizing multiple observations per datastream to a group mean, and finally aggregating per plot.
 
 > [!TIP]
-> For further information on model creation and execution, consult the **official QGIS documentation** for the [Model Designer](https://docs.qgis.org/3.40/en/docs/user_manual/processing/modeler.html).
+> For further information on model creation and execution, consult the **official QGIS documentation** for the [Model Designer](https://docs.qgis.org/4.4/en/docs/user_manual/processing/modeler.html).
 
 
 ## 2) Expected Inputs
@@ -21,8 +21,8 @@ The model works **exclusively on the SoilWise GeoPackage** and uses the followin
 
 ## 3) Parameters / Constants
 - **Datastream filter (pH in H₂O):**
-  - `guid_observedproperty = '2422dfa9-82a2-4e73-9f63-630d055dcd43'`  - [pH](http://w3id.org/glosis/model/codelists/physioChemicalPropertyCode-pH) 
-  - `guid_observingprocedure = '43adf8b8-b78c-4ef2-8d78-69e7d8c69d8a'`  - [pHH2O_ratio1-2.5](http://w3id.org/glosis/model/procedure/pHProcedure-pHH2O_ratio1-2.5) 
+  - `guid_observedproperty = 'http://w3id.org/glosis/model/codelists/physioChemicalPropertyCode-pH'`  - [pH](http://w3id.org/glosis/model/codelists/physioChemicalPropertyCode-pH) 
+  - `guid_observingprocedure = 'http://w3id.org/glosis/model/procedure/pHProcedure-pHH2O_ratio1-2.5'`  - [pHH2O_ratio1-2.5](http://w3id.org/glosis/model/procedure/pHProcedure-pHH2O_ratio1-2.5) 
 
 
 ## 4) Workflow (condensed)
