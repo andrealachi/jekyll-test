@@ -56,9 +56,9 @@ If you trust the source of the project, click <strong>Always Trust</strong>. QGI
     <img src="../assets/nav_form_02.webp"
          alt="Fig.1" align="left" width="500">
   </a>
-Navigation to the parent record is performed through the button ⑥ associated with the foreign key field. <br>
+Navigation to the parent record is performed through the button ⑦ associated with the foreign key field. <br>
 <br>  
-Clicking it opens the form ⑦  of the corresponding record.
+Clicking it opens the form ⑧  of the corresponding record.
 </p>
 <br clear="all"><br>
 
