@@ -2,9 +2,11 @@
 
 ## Purpose of the Tool
 
-The **Create SDO Geometry Layer** tool creates a new geometry layer directly in the GeoPackage used by the project and links it to the existing `soilderivedobject` layer.
+>The **Create SDO Geometry Layer** tool creates a new geometry layer directly in the GeoPackage used by the project and links it to the existing `soilderivedobject` layer.
+>
+>The new layer can be used to associate one or more geometries with each Soil Derived Object stored in the database.
 
-The new layer can be used to associate one or more geometries with each Soil Derived Object stored in the database. The tool automatically performs the main required operations:
+The tool automatically performs the main required operations:
 
 - creates the new geometry layer in the GeoPackage;
 - allows the user to select the geometry type;
@@ -14,8 +16,10 @@ The new layer can be used to associate one or more geometries with each Soil Der
 - adds the new layer to the QGIS project;
 - adds the list of linked geometries to the SoilDerivedObject form;
 - saves the project changes whenever possible.
-
-The tool is designed specifically for the QGIS project associated with the SoilWise GeoPackage. It must not be used with projects or GeoPackages that have a different structure.
+- 
+> [!IMPORTANT]
+>The tool **is designed specifically for the QGIS project associated with the SoilWise GeoPackage**.
+It must not be used with projects or GeoPackages that have a different structure.
 
 ## Adding the Script to the QGIS Toolbox
 
@@ -27,15 +31,10 @@ Copy the following file:
 
 into a permanent folder on your computer.
 
-It is recommended to create a dedicated folder for QGIS scripts, for example:
-
-`C:\QGIS_Scripts`
-
-or:
-
-`Documents\QGIS\Scripts`
-
-Do not leave the script in the Downloads folder, a temporary folder, or as an email attachment.
+> [!NOTE]
+> It is recommended to create a dedicated folder for QGIS scripts, for example:`C:\QGIS_Scripts` or: `Documents\QGIS\Scripts`.
+> 
+> Do not leave the script in the Downloads folder, a temporary folder, or as an email attachment.
 
 The script must retain the `.py` file extension.
 
