@@ -37,7 +37,7 @@ By using these buttons, users can quickly move between connected features while 
 
 <p>
   <a href="../assets/warning.webp" target="_blank">
-    <img src="../assets/warning.webp.webp"
+    <img src="../assets/warning.webp"
          alt="Fig.1" align="left" width="500">
   </a>
 When clicking the Open the Form of the Related Child button, QGIS may display the security warning shown below.<br>   
