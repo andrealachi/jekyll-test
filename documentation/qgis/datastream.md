@@ -270,7 +270,8 @@ Among the four available Features, **exactly one must be selected and must not b
 - Soil Site  
 - Soil Profile  
 - Profile Element  
-- Soil Derived Object  
+- Soil Derived Object
+- Sample 
 
 Selecting more than one Feature or leaving all of them unset is not allowed and will result in an invalid Datastream definition.
 
