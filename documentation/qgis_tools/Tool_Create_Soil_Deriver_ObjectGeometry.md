@@ -10,12 +10,11 @@ The tool automatically performs the main required operations:
 
 - creates the new geometry layer in the GeoPackage;
 - allows the user to select the geometry type;
-- prepares the identifier fields;
 - links the new layer to the `soilderivedobject` layer;
 - configures the data entry forms;
 - adds the new layer to the QGIS project;
 - adds the list of linked geometries to the SoilDerivedObject form;
-- saves the project changes whenever possible.
+
 
 > [!IMPORTANT]
 >The tool **is designed specifically for the QGIS project associated with the SoilWise GeoPackage**.
@@ -64,28 +63,18 @@ A button for managing Python scripts is available at the top of the Processing T
     <img src="../assets/script_01.webp"
          alt="Fig.1" align="left" width="500">
   </a>
-⑤ Open the <strong>Processing Toolbox</strong>.<br>
-⑤ Click the <strong>Scripts</strong> button in the Toolbox toolbar.<br>
-⑤ Select <strong>Add Script to Toolbox</strong>.<br>
+① Open the <strong>Processing Toolbox</strong>.<br>
+② Click the <strong>Scripts</strong> button in the Toolbox toolbar.<br>
+③ Select <strong>Add Script to Toolbox</strong>.<br>
+<br>
 Locate the `create_sdo_geometry_layer.py` file.<br>
 Select the file and confirm.<br>
-⑤ Once added, the tool should appear in the following Toolbox group:<br>
+<br>
+④ Once added, the tool should appear in the following Toolbox group:<br>
 <strong>SoilWise Geopackage Tools</strong>
 </p>
 <br clear="all"><br>
 
-To add the script:
-
-
-
-with the name:
-
-**Create SDO Geometry Layer**
-
-To find it quickly, enter one of the following terms in the Toolbox search bar:
-
-- `SDO`
-- `geometry layer`
 
 ## Running the Tool
 
@@ -108,7 +97,7 @@ The default value is:
 
 Replace it with a meaningful name for the type of geometry you want to create.
 
-The name entered becomes the actual name of the new table in the GeoPackage. Choose a clear and final name, preferably using lowercase letters and no spaces.
+The name entered becomes the actual name of the new table in the GeoPackage. Choose a clear and final name, **preferably using lowercase letters and no spaces**.
 
 The table name may contain:
 
