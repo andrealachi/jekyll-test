@@ -72,7 +72,7 @@ Selection tools ④ ⑤ determine which records can be opened or edited through 
     <img src="../assets/Tooltip.webp"
          alt="Fig.1" align="left" width="500">
   </a>
-These tooltips provide concise, context‑specific descriptions ① of the attributes when the user <strong>hovers over their labels</strong>. They offer additional clarification on the fields’ purpose and meaning within the form, helping users correctly interpret the data without leaving the editing interface.
+These tooltips provide concise, context-specific descriptions ⓘ of the attributes when users click the information icon next to a field label. They offer additional clarification on the fields’ purpose and meaning within the form, helping users correctly interpret the data without leaving the editing interface.
 </p>
 <br clear="all"><br> 
 
