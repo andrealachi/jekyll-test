@@ -74,7 +74,7 @@ For detailed information on initiating edit mode for a custom form, refer to the
 
 ### INSPIRE ID Group
 <p>
-  <a href="../assets/group_inspireid" target="_blank">
+  <a href="../assets/group_inspireid.webp" target="_blank">
     <img src="../assets/group_inspireid"
          alt="Fig.1" align="left" width="500">
   </a>
