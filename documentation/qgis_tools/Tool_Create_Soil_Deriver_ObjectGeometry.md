@@ -90,6 +90,31 @@ In the Processing Toolbox:
 
 The tool dialog will open.
 
+Follow these steps to create a new geometry layer:
+
+<p>
+  <a href="../assets/script_sdo.webp" target="_blank">
+    <img src="../assets/script_sdo.webp"
+         alt="Fig.1" align="left" width="500">
+  </a>
+④ Once added, the tool should appear in the following Toolbox group:<br>
+<strong>SoilWise Geopackage Tools</strong>
+
+① <strong>Enter the layer name</strong><br>  
+   Enter a clear name for the new geometry layer, preferably using lowercase letters and underscores instead of spaces.<br>
+<br>
+② <strong>Select the geometry type</strong><br>  
+   Choose the geometry type that the new layer will contain: Point, MultiPoint, LineString, MultiLineString, Polygon or MultiPolygon.<br>
+<br>
+③ <strong>Run the script</strong> <br> 
+   Click **Run** and wait for the process to finish. Check that no error messages are displayed.<br>
+<br>
+④ <strong>Get help</strong>
+Additional help is available to assist the user in using the script.<br>
+</p>
+<br clear="all"><br>
+
+
 ### Enter the Name of the New Layer
 
 In the **New SDO geometry table name** field, enter the name of the new geometry layer.
