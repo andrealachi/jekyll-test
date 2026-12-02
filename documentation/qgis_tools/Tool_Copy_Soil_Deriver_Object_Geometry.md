@@ -2,9 +2,9 @@
 
 ## Purpose of the Tool
 
-The **Export SoilDerivedObject by geometry layer** tool copies a selected spatial subset of the SoilWise data model from one GeoPackage to another.
-
-The geometry layer is used as the only selection filter. For each non-empty geometry linked through the `guid_soilderivedobject` field, the tool identifies the corresponding Soil Derived Object and copies the related records to an existing target GeoPackage.
+>The **Export SoilDerivedObject by geometry layer** tool copies a selected spatial subset of the SoilWise data model from one GeoPackage to another.
+>
+>The geometry layer is used as the only selection filter. For each non-empty geometry linked through the `guid_soilderivedobject` field, the tool identifies the corresponding Soil Derived Object and copies the related records to an existing target GeoPackage.
 
 The tool automatically performs the main required operations:
 
@@ -105,41 +105,27 @@ Follow these steps to copy a geometry layer:
     <img src="../assets/script_sdo_c.webp"
          alt="Fig.1" align="left" width="500">
   </a>
-① <strong>Enter the layer name</strong><br>  
-   Enter a clear name for the new geometry layer, preferably using lowercase letters and underscores instead of spaces.<br>
-<br>
-② <strong>Run the script</strong> <br> 
-   Click **Run** and wait for the process to finish. Check that no error messages are displayed.<br>
-<br>
-③ <strong>Get help</strong>
+
+① <strong>Select the Source GeoPackage</strong> <br>
+   Select the GeoPackage containing the geometry layer, the associated Soil Derived Objects and the related SoilWise records.<br>
+
+② <strong>Select the Target GeoPackage</strong> <br> 
+   Select the GeoPackage with an existing SoilWise schema that will receive the copied records. The source and target GeoPackages must be different files.<br>
+
+③ <strong>Enter the Geometry Table Name</strong>  <br>
+   Enter the geometry table name exactly as it is stored in the source GeoPackage. Use the physical table name, not a different display name assigned in the QGIS Layers panel.<br>
+
+④ <strong>Select the Geometry Type</strong>  <br>
+   Select the geometry type that matches the specified source layer. If the selected type does not match the layer, the process will stop without modifying the target GeoPackage.<br>
+
+⑤ <strong>Run the Process</strong> <br>
+   Click **Run** to copy the geometry layer and all its related records to the target GeoPackage.<br>
+
+⑥ <strong>Get help</strong><br>
 Additional help is available to assist the user in using the script.<br>
 </p>
 <br clear="all"><br>
 
-### Run the Process
-
-After completing all parameters:
-
-1. Click **Run**.
-2. Wait for the process to finish.
-3. Read the messages displayed in the Processing dialog.
-4. Check the final record counts.
-5. Close the tool dialog when processing is complete.
-
-## How Records Are Selected
-
-The geometry layer is the starting point for the entire export.
-
-The tool examines all its features and selects only those that:
-
-- have a valid, non-empty geometry;
-- contain a value in `guid_soilderivedobject`.
-
-The values contained in `guid_soilderivedobject` identify the Soil Derived Objects to transfer.
-
-Features with an empty geometry or without a linked Soil Derived Object are ignored.
-
-If no valid geometry is found, the tool stops without performing the export.
 
 ## Content Copied to the Target GeoPackage
 
@@ -190,19 +176,9 @@ The output layer:
 - is written using EPSG:3035;
 - is transformed to EPSG:3035 if the source layer uses a different coordinate reference system.
 
-If a layer with the same name already exists in the target GeoPackage, that layer is overwritten. The rest of the GeoPackage is not replaced.
+> [!WARNING]
+> If a layer with the same name already exists in the target GeoPackage, that layer is overwritten. The rest of the GeoPackage is not replaced.
 
-## Content Not Copied
-
-The tool deliberately does not copy the following content:
-
-- Derived Soil Profiles;
-- Profile Elements;
-- Samples;
-- Sampling records;
-- `derivedprofilepresenceinsoilbody` relationships.
-
-If these records are required in the target GeoPackage, they must be handled through a separate workflow.
 
 ## Processing Results
 
@@ -218,69 +194,54 @@ A value of zero is not necessarily an error. For example, the selected Soil Deri
 
 Records that already exist in the target are ignored rather than duplicated. Therefore, the reported number represents newly inserted records, not the total number available after the export.
 
-## Checks Recommended After the Export
 
-After the tool finishes:
+> [!WARNING]
+> **Do Not Use the Same File as Source and Target**
+>
+> The source and target GeoPackages must be different files.
+> The tool rejects an operation in which the same GeoPackage is selected for both parameters.
 
-1. Open the target GeoPackage in QGIS.
-2. Check that the geometry layer is present.
-3. Verify that the expected number of geometries has been copied.
-4. Open the `soilderivedobject` table and check the transferred records.
-5. Check the related Datastreams and Observations.
-6. Verify any expected records in the optional relationship tables.
-7. Save the QGIS project if the target layers have been added to it.
+> [!WARNING]
+> **Use the Exact Geometry Table Name**
+>
+> The value entered in **Geometry table name** must match the table stored in the source GeoPackage.
+> If the table does not exist, the tool stops without copying records.
 
-It is also advisable to open a few copied geometries and confirm that their `guid_soilderivedobject` values refer to valid Soil Derived Objects in the target.
+> [!WARNING]
+> **Select the Correct Geometry Type**
+>
+> The selected type must match the source layer.
+ >For example, selecting **Polygon** for a **MultiPolygon** source layer causes the tool to stop before modifying the target.
 
-## Warnings
+> [!WARNING]
+> **Existing Geometry Layers Are Overwritten**
+>
+> If the target GeoPackage already contains a geometry layer with the selected name, that layer is replaced.
+ >Create a backup if the existing layer contains information that must be retained.
 
-### Do Not Use the Same File as Source and Target
+> [!WARNING]
+> **The Target Must Already Contain the SoilWise Schema**
+>
+> The tool does not create missing non-spatial SoilWise tables.
+> If a destination table is absent, its records cannot be copied. Use a target GeoPackage created from the correct SoilWise database structure.
 
-The source and target GeoPackages must be different files.
+> [!WARNING]
+> **Existing Records Are Not Updated**
+>
+> The tool uses the existing identifiers to prevent duplicate insertion.
+> If a record is already present in the target, it is ignored rather than updated with values from the source. The tool is therefore intended for selective transfer, not for synchronising modifications between two existing copies.
 
-The tool rejects an operation in which the same GeoPackage is selected for both parameters.
+> [!WARNING]
+> **Optional Relationships Depend on Existing Target Records**
+>
+> Relationships to observed Soil Profiles, Soil Bodies or other Soil Derived Objects are copied only when both sides of the relationship can be resolved in the target.
+> A relationship may therefore be omitted even though it exists in the source.
 
-### Use the Exact Geometry Table Name
-
-The value entered in **Geometry table name** must match the table stored in the source GeoPackage.
-
-If the table does not exist, the tool stops without copying records.
-
-### Select the Correct Geometry Type
-
-The selected type must match the source layer.
-
-For example, selecting **Polygon** for a **MultiPolygon** source layer causes the tool to stop before modifying the target.
-
-### Existing Geometry Layers Are Overwritten
-
-If the target GeoPackage already contains a geometry layer with the selected name, that layer is replaced.
-
-Create a backup if the existing layer contains information that must be retained.
-
-### The Target Must Already Contain the SoilWise Schema
-
-The tool does not create missing non-spatial SoilWise tables.
-
-If a destination table is absent, its records cannot be copied. Use a target GeoPackage created from the correct SoilWise database structure.
-
-### Existing Records Are Not Updated
-
-The tool uses the existing identifiers to prevent duplicate insertion.
-
-If a record is already present in the target, it is ignored rather than updated with values from the source. The tool is therefore intended for selective transfer, not for synchronising modifications between two existing copies.
-
-### Optional Relationships Depend on Existing Target Records
-
-Relationships to observed Soil Profiles, Soil Bodies or other Soil Derived Objects are copied only when both sides of the relationship can be resolved in the target.
-
-A relationship may therefore be omitted even though it exists in the source.
-
-### Do Not Interrupt the Process
-
-Avoid closing QGIS, disconnecting the storage device or modifying either GeoPackage while the tool is running.
-
-Wait until Processing reports that the operation has completed.
+> [!WARNING]
+> **Do Not Interrupt the Process**
+>
+> Avoid closing QGIS, disconnecting the storage device or modifying either GeoPackage while the tool is running.
+> Wait until Processing reports that the operation has completed.
 
 ## Summary
 
