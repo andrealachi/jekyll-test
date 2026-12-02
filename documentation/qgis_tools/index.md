@@ -12,7 +12,17 @@ Some tools also support the creation and transfer of additional geometry layers 
 
 Together, these tools enable the rapid creation, extension, and migration of SoilWise-compliant datasets across GeoPackages.
 
+
+> [!WARNING]
+> Controllare i link di questo gruppo e rimuovere le pagine dalla cartella Qgis
+
+
 [How to Use Processing Models in QGIS](./how_to_use_models.md)  
 [Incremental GeoPackage Data Transfer](./gpkg_to_gpkg_tool.md)  
 [Mean Profile pH](./ph.md)  
 [Soil Organic Carbon (SOC) 0–30 cm](./soc.md)  
+
+[Create Soil Body Layer](./Tool_Create_Soil_Body_Geometry.md) <br>
+[Copy Soil Body Between GeoPackages](./Tool_Copy_Soil_Body_Geometry.md)  <br>
+[Create Soil Derived Object Layer](./Tool_Create_Soil_Deriver_ObjectGeometry.md)  <br>
+[Copy Soil Derived Object Between GeoPackages](./Tool_Copy_Soil_Deriver_Object_Geometry.md)  
