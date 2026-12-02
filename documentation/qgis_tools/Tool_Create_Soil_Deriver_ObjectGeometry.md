@@ -35,7 +35,8 @@ into a permanent folder on your computer.
 > 
 > Do not leave the script in the Downloads folder, a temporary folder, or as an email attachment.
 
-The script must retain the `.py` file extension.
+> [!WARNING]
+> The script must retain the `.py` file extension.
 
 ### Open the Processing Toolbox
 
@@ -55,7 +56,7 @@ In some QGIS configurations, the Toolbox may already be visible in the right-han
 >3. Search for **Processing**.
 >4. Make sure that it is enabled.
 
-### Add the Script
+### Add the Script to QGIS
 A button for managing Python scripts is available at the top of the Processing Toolbox.
 
 <p>
@@ -75,6 +76,8 @@ Select the file and confirm.<br>
 </p>
 <br clear="all"><br>
 
+> [!NOTE]
+>You only need to add the script once. QGIS will store it and keep it available in the Processing Toolbox for future use.
 
 ## Running the Tool
 
