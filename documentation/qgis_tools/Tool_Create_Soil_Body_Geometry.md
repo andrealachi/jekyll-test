@@ -95,13 +95,10 @@ Follow these steps to create a new geometry layer:
 ① <strong>Enter the layer name</strong><br>  
    Enter a clear name for the new geometry layer, preferably using lowercase letters and underscores instead of spaces.<br>
 <br>
-② <strong>Select the geometry type</strong><br>  
-   Choose the geometry type that the new layer will contain: Point, MultiPoint, LineString, MultiLineString, Polygon or MultiPolygon.<br>
-<br>
-③ <strong>Run the script</strong> <br> 
+② <strong>Run the script</strong> <br> 
    Click **Run** and wait for the process to finish. Check that no error messages are displayed.<br>
 <br>
-④ <strong>Get help</strong>
+③ <strong>Get help</strong>
 Additional help is available to assist the user in using the script.<br>
 </p>
 <br clear="all"><br>
@@ -189,36 +186,41 @@ From the form of a Soil Body, users can therefore:
 
 If the **GEOMETRY** section is not present in the form, the tool adds the subform to the main section of the form.
 
-## Saving the Project
+> [!IMPORTANT]
+> When processing is complete, the tool attempts to save the QGIS project automatically.
+>However, it is **strongly recommended** that you also save it manually by selecting:
+>**Project → Save**
+>Saving the project preserves:
+>
+>- the relation between the two layers;
+>- the relation reference field;
+>- the form layout;
+>- the position of the new layer in the Layers panel;
+>- the geometry subform added to SoilDerivedObject.
+>
+>If the relation field does not update immediately, save the project, close it and reopen it in QGIS.
 
-When processing is complete, the tool attempts to save the QGIS project automatically.
+>[!WARNING]
+> **Do Not Rename the Table Manually**
+>
+>Do not rename the table directly in the GeoPackage after it has been created.
+>The relation and project settings use the name assigned during creation. Renaming the table manually may break the link to the `soilbody` layer.
 
-However, it is **strongly recommended** that you also save it manually by selecting:
+>[!WARNING]
+> **Do Not Delete the `guid_soilbody` Field**
+>The `guid_soilbody` field is required for the link to SoilBody. Deleting it makes the relation unusable.
 
-**Project → Save**
-
-## Warnings
-
-### Do Not Rename the Table Manually
-
-Do not rename the table directly in the GeoPackage after it has been created.
-
-The relation and project settings use the name assigned during creation. Renaming the table manually may break the link to the `soilbody` layer.
-
-### Do Not Delete the `guid_soilbody` Field
-
-The `guid_soilbody` field is required for the link to SoilBody. Deleting it makes the relation unusable.
-
-### Do Not Change the Structure During Fieldwork
-
-If the GeoPackage has already been transferred to a device running QField, avoid making simultaneous changes on the computer to:
-
-- the table structure;
-- field names;
-- relations;
-- the geometry type.
-
-Before making structural changes, transfer all field data back to the computer and create a backup copy.
+>[!WARNING]
+> **Do Not Change the Structure During Fieldwork**
+>
+>If the GeoPackage has already been transferred to a device running QField, avoid making simultaneous changes on the computer to:
+>
+>- the table structure;
+>- field names;
+>- relations;
+>- the geometry type.
+>
+>Before making structural changes, transfer all field data back to the computer and create a backup copy.
 
 ## Summary
 
