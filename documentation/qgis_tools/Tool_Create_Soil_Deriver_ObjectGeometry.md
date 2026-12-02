@@ -97,9 +97,6 @@ Follow these steps to create a new geometry layer:
     <img src="../assets/script_sdo.webp"
          alt="Fig.1" align="left" width="500">
   </a>
-④ Once added, the tool should appear in the following Toolbox group:<br>
-<strong>SoilWise Geopackage Tools</strong>
-
 ① <strong>Enter the layer name</strong><br>  
    Enter a clear name for the new geometry layer, preferably using lowercase letters and underscores instead of spaces.<br>
 <br>
@@ -114,50 +111,18 @@ Additional help is available to assist the user in using the script.<br>
 </p>
 <br clear="all"><br>
 
+> [!NOTE]
+>The name entered becomes the actual name of the new table in the GeoPackage. Choose a clear and final name, **preferably using lowercase letters and no spaces**.
+>
+>The table name may contain:
+>
+>- letters;
+>- numbers;
+>- underscores (`_`).
+>
+>The first character must be a letter or an underscore. Spaces, hyphens and other special characters are not allowed.
 
-### Enter the Name of the New Layer
 
-In the **New SDO geometry table name** field, enter the name of the new geometry layer.
-
-The default value is:
-
-`soilderivedobject_geometry`
-
-Replace it with a meaningful name for the type of geometry you want to create.
-
-The name entered becomes the actual name of the new table in the GeoPackage. Choose a clear and final name, **preferably using lowercase letters and no spaces**.
-
-The table name may contain:
-
-- letters;
-- numbers;
-- underscores (`_`).
-
-The first character must be a letter or an underscore. Spaces, hyphens and other special characters are not allowed.
-
-### Select the Geometry Type
-
-Use the **Geometry type** field to select the type of features that the new layer will contain.
-
-The available options are:
-
-- **Point** for individual point features;
-- **MultiPoint** for features made up of multiple points;
-- **LineString** for individual lines;
-- **MultiLineString** for features made up of multiple lines;
-- **Polygon** for individual polygons;
-- **MultiPolygon** for features made up of one or more polygons.
-
-Choose the geometry type carefully because it defines the structure of the layer and cannot be changed by this tool after the table has been created.
-
-### Run the Process
-
-After entering the table name and selecting the geometry type:
-
-1. Click **Run**.
-2. Wait for the process to finish.
-3. Check that no error messages are displayed.
-4. Close the tool dialog when processing is complete.
 
 ## Processing Result
 
@@ -256,37 +221,31 @@ From the form of a Soil Derived Object, users can therefore:
 
 If the **GEOMETRY** section is not present in the form, the tool adds the subform to the main section of the form.
 
-## Saving the Project
+> [!IMPORTANT]
+> When processing is complete, the tool attempts to save the QGIS project automatically.
+>However, it is **strongly recommended** that you also save it manually by selecting:
+>**Project → Save**
+>Saving the project preserves:
+>
+>- the relation between the two layers;
+>- the relation reference field;
+>- the form layout;
+>- the position of the new layer in the Layers panel;
+>- the geometry subform added to SoilDerivedObject.
+>
+>If the relation field does not update immediately, save the project, close it and reopen it in QGIS.
 
-When processing is complete, the tool attempts to save the QGIS project automatically.
+> [!WARINING]
+> **Use the Correct SoilWise Project**
+>
+>The active QGIS project must contain a valid `soilderivedobject` vector layer with a `guid` field.
+>The `soilderivedobject` layer must come from a valid GeoPackage. If these requirements are not met, the tool stops without creating the new table.
 
-However, it is **strongly recommended** that you also save it manually by selecting:
-
-**Project → Save**
-
-Saving the project preserves:
-
-- the relation between the two layers;
-- the relation reference field;
-- the form layout;
-- the position of the new layer in the Layers panel;
-- the geometry subform added to SoilDerivedObject.
-
-If the relation field does not update immediately, save the project, close it and reopen it in QGIS.
-
-## Warnings
-
-### Use the Correct SoilWise Project
-
-The active QGIS project must contain a valid `soilderivedobject` vector layer with a `guid` field.
-
-The `soilderivedobject` layer must come from a valid GeoPackage. If these requirements are not met, the tool stops without creating the new table.
-
-### Do Not Rename the Table Manually
-
-Do not rename the table directly in the GeoPackage after it has been created.
-
-The relation and project settings use the name assigned during creation. Renaming the table manually may break the link to the `soilderivedobject` layer.
+> [!WARINING]
+> **Do Not Rename the Table Manually**
+>
+>Do not rename the table directly in the GeoPackage after it has been created.
+>The relation and project settings use the name assigned during creation. Renaming the table manually may break the link to the `soilderivedobject` layer.
 
 ### Do Not Delete the `guid_soilderivedobject` Field
 
