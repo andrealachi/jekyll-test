@@ -235,44 +235,46 @@ If the **GEOMETRY** section is not present in the form, the tool adds the subfor
 >
 >If the relation field does not update immediately, save the project, close it and reopen it in QGIS.
 
-> [!WARINING]
+>[!WARNING]
 > **Use the Correct SoilWise Project**
 >
 >The active QGIS project must contain a valid `soilderivedobject` vector layer with a `guid` field.
 >The `soilderivedobject` layer must come from a valid GeoPackage. If these requirements are not met, the tool stops without creating the new table.
 
-> [!WARINING]
+> [!WARNING]
 > **Do Not Rename the Table Manually**
 >
 >Do not rename the table directly in the GeoPackage after it has been created.
 >The relation and project settings use the name assigned during creation. Renaming the table manually may break the link to the `soilderivedobject` layer.
 
-### Do Not Delete the `guid_soilderivedobject` Field
+> [!WARNING]
+> **Do Not Delete the `guid_soilderivedobject` Field**
+>
+>The `guid_soilderivedobject` field is required for the link to SoilDerivedObject. Deleting it makes the relation unusable.
 
-The `guid_soilderivedobject` field is required for the link to SoilDerivedObject. Deleting it makes the relation unusable.
+> [!WARNING]
+> **Do Not Edit the `guid` Field Manually**
+>
+>The `guid` value is generated automatically and uniquely identifies the geometry record.
+>Once assigned, it must not be changed manually.
 
-### Do Not Edit the `guid` Field Manually
+> [!WARNING]
+> **Do Not Change the Geometry Column**
+>
+>The geometry column is named `geometry` and is registered in the GeoPackage metadata.
+>Do not rename or delete this column because doing so would prevent QGIS and QField from correctly recognising the layer as a spatial table.
 
-The `guid` value is generated automatically and uniquely identifies the geometry record.
-
-Once assigned, it must not be changed manually.
-
-### Do Not Change the Geometry Column
-
-The geometry column is named `geometry` and is registered in the GeoPackage metadata.
-
-Do not rename or delete this column because doing so would prevent QGIS and QField from correctly recognising the layer as a spatial table.
-
-### Do Not Change the Structure During Fieldwork
-
-If the GeoPackage has already been transferred to a device running QField, avoid making simultaneous changes on the computer to:
-
-- the table structure;
-- field names;
-- relations;
-- the geometry type.
-
-Before making structural changes, transfer all field data back to the computer and create a backup copy.
+> [!WARNING]
+> **Do Not Change the Structure During Fieldwork**
+>
+> If the GeoPackage has already been transferred to a device running QField, avoid making simultaneous changes on the computer to:
+>
+>- the table structure;
+>- field names;
+>- relations;
+>- the geometry type.
+>
+>Before making structural changes, transfer all field data back to the computer and create a backup copy.
 
 ## Summary
 
