@@ -101,7 +101,7 @@ Follow these steps to copy a geometry layer:
 
 <p>
   <a href="../assets/script_sb_c.webp" target="_blank">
-    <img src="../assets/scrib_sb_c.webp"
+    <img src="../assets/script_sb_c.webp"
          alt="Fig.1" align="left" width="500">
   </a>
 
@@ -174,24 +174,9 @@ The output layer:
 - is written using EPSG:3035;
 - is transformed to EPSG:3035 if the source layer uses a different coordinate reference system.
 
-If a layer with the same name already exists in the target GeoPackage, that layer is overwritten. The rest of the GeoPackage is not replaced.
+> [!WARNING]
+>If a layer with the same name already exists in the target GeoPackage, that layer is overwritten. The rest of the GeoPackage is not replaced.
 
-## Content Not Copied Automatically
-
-The geometry layer is used to select Soil Bodies only. The tool does not automatically copy every record related to those Soil Bodies.
-
-In particular, it does not automatically copy:
-
-- Soil Profiles referenced by `derivedprofilepresenceinsoilbody`;
-- Soil Derived Objects referenced by `isbasedonsoilbody`;
-- Datastreams;
-- Observations;
-- Profile Elements;
-- Samples;
-- Sampling records;
-- other SoilWise tables not explicitly handled by the script.
-
-Optional relationships are copied only when their required parent records already exist in the target GeoPackage.
 
 ## Processing Results
 
@@ -211,71 +196,53 @@ A value of zero is not necessarily an error. For example:
 
 Records that already exist in the target are ignored rather than duplicated. Therefore, the reported number represents newly inserted records, not the total number available after the export.
 
-## Checks Recommended After the Export
+> [!WARNING]
+>**Do Not Use the Same File as Source and Target**
+>
+>The source and target GeoPackages must be different files.
+>The tool rejects an operation in which the same GeoPackage is selected for both parameters.
 
-After the tool finishes:
+> [!WARNING]
+>**Use the Exact Geometry Table Name**
+>
+>The value entered in **Geometry table name** must match the table stored in the source GeoPackage.
+>If the table does not exist, the tool stops without copying records.
 
-1. Open the target GeoPackage in QGIS.
-2. Check that the geometry layer is present.
-3. Verify that the expected number of geometries has been copied.
-4. Open the `soilbody` table and check the transferred records.
-5. Check any expected `derivedprofilepresenceinsoilbody` rows.
-6. Check any expected `isbasedonsoilbody` rows.
-7. Save the QGIS project if the target layers have been added to it.
+> [!WARNING]
+>**The Geometry Layer Must Be MultiPolygon**
+>
+>The SoilBody geometry layer must be MultiPolygon.
+>A Point, LineString, Polygon or other geometry type is rejected before the target GeoPackage is modified.
 
-It is also advisable to open a few copied geometries and confirm that their `guid_soilbody` values refer to valid Soil Bodies in the target.
+> [!WARNING]
+>**Existing Geometry Layers Are Overwritten**
+>
+>If the target GeoPackage already contains a geometry layer with the selected name, that layer is replaced.
+>Create a backup if the existing layer contains information that must be retained.
 
-If an expected optional relationship is missing, check whether the referenced Soil Profile or Soil Derived Object is already present in the target GeoPackage.
+> [!WARNING]
+>**The Target Must Already Contain the SoilWise Schema**
+>
+>The tool does not create missing non-spatial SoilWise tables.
+>If a destination table is absent, its records cannot be copied. Use a target GeoPackage created from the correct SoilWise database structure.
 
-## Warnings
+> [!WARNING]
+>**Existing Records Are Not Updated**
+>
+>The tool uses the existing identifiers to prevent duplicate insertion.
+>If a record is already present in the target, it is ignored rather than updated with values from the source. The tool is therefore intended for selective transfer, not for synchronising modifications between two existing copies.
 
-### Do Not Use the Same File as Source and Target
+> [!WARNING]
+>**Optional Relationships Depend on Existing Target Records**
+>
+>Rows from `derivedprofilepresenceinsoilbody` and `isbasedonsoilbody` are copied only when their required related records already exist in the target.
+>A relationship may therefore be omitted even though it exists in the source.
 
-The source and target GeoPackages must be different files.
-
-The tool rejects an operation in which the same GeoPackage is selected for both parameters.
-
-### Use the Exact Geometry Table Name
-
-The value entered in **Geometry table name** must match the table stored in the source GeoPackage.
-
-If the table does not exist, the tool stops without copying records.
-
-### The Geometry Layer Must Be MultiPolygon
-
-The SoilBody geometry layer must be MultiPolygon.
-
-A Point, LineString, Polygon or other geometry type is rejected before the target GeoPackage is modified.
-
-### Existing Geometry Layers Are Overwritten
-
-If the target GeoPackage already contains a geometry layer with the selected name, that layer is replaced.
-
-Create a backup if the existing layer contains information that must be retained.
-
-### The Target Must Already Contain the SoilWise Schema
-
-The tool does not create missing non-spatial SoilWise tables.
-
-If a destination table is absent, its records cannot be copied. Use a target GeoPackage created from the correct SoilWise database structure.
-
-### Existing Records Are Not Updated
-
-The tool uses the existing identifiers to prevent duplicate insertion.
-
-If a record is already present in the target, it is ignored rather than updated with values from the source. The tool is therefore intended for selective transfer, not for synchronising modifications between two existing copies.
-
-### Optional Relationships Depend on Existing Target Records
-
-Rows from `derivedprofilepresenceinsoilbody` and `isbasedonsoilbody` are copied only when their required related records already exist in the target.
-
-A relationship may therefore be omitted even though it exists in the source.
-
-### Do Not Interrupt the Process
-
-Avoid closing QGIS, disconnecting the storage device or modifying either GeoPackage while the tool is running.
-
-Wait until Processing reports that the operation has completed.
+> [!WARNING]
+>**Do Not Interrupt the Process**
+>
+>Avoid closing QGIS, disconnecting the storage device or modifying either GeoPackage while the tool is running.
+>Wait until Processing reports that the operation has completed.
 
 ## Summary
 
