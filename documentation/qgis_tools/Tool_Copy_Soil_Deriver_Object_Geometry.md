@@ -19,7 +19,8 @@ The tool automatically performs the main required operations:
 - transforms geometries to EPSG:3035 when necessary;
 - reports the number of records copied.
 
-The target GeoPackage must already contain the non-spatial SoilWise database structure. The tool does not create a complete SoilWise GeoPackage from an empty file.
+> [!NOTE]
+>The target GeoPackage must already contain the non-spatial SoilWise database structure. The tool does not create a complete SoilWise GeoPackage from an empty file.
 
 ## Adding the Script to the QGIS Toolbox
 
@@ -27,21 +28,17 @@ The target GeoPackage must already contain the non-spatial SoilWise database str
 
 Copy the following file:
 
-`copy_sdo_by_geometry.py`
+`create_sdo_geometry_layer.py`
 
 into a permanent folder on your computer.
 
-It is recommended to create a dedicated folder for QGIS scripts, for example:
+> [!NOTE]
+> It is recommended to create a dedicated folder for QGIS scripts, for example:`C:\QGIS_Scripts` or: `Documents\QGIS\Scripts`.
+> 
+> Do not leave the script in the Downloads folder, a temporary folder, or as an email attachment.
 
-`C:\QGIS_Scripts`
-
-or:
-
-`Documents\QGIS\Scripts`
-
-Do not leave the script in the Downloads folder, a temporary folder, or as an email attachment.
-
-The script must retain the `.py` file extension.
+> [!WARNING]
+> The script must retain the `.py` file extension.
 
 ### Open the Processing Toolbox
 
@@ -53,82 +50,42 @@ From the main menu, select:
 
 In some QGIS configurations, the Toolbox may already be visible in the right-hand panel.
 
-If the **Processing** menu is not available, make sure that the main Processing plugin is enabled:
+> [!IMPORTANT]
+> If the **Processing** menu is not available, make sure that the main Processing plugin is enabled:
+>
+>1. Open **Plugins → Manage and Install Plugins**.
+>2. Select the **Installed** tab.
+>3. Search for **Processing**.
+>4. Make sure that it is enabled.
 
-1. Open **Plugins → Manage and Install Plugins**.
-2. Select the **Installed** tab.
-3. Search for **Processing**.
-4. Make sure that it is enabled.
-
-### Add the Script
-
+### Add the Script to QGIS
 A button for managing Python scripts is available at the top of the Processing Toolbox.
 
-To add the script:
+<p>
+  <a href="../assets/script_01.webp" target="_blank">
+    <img src="../assets/script_01.webp"
+         alt="Fig.1" align="left" width="500">
+  </a>
+① Open the <strong>Processing Toolbox</strong>.<br>
+② Click the <strong>Scripts</strong> button in the Toolbox toolbar.<br>
+③ Select <strong>Add Script to Toolbox</strong>.<br>
+<br>
+Locate the `create_sdo_geometry_layer.py` file.<br>
+Select the file and confirm.<br>
+<br>
+④ Once added, the tool should appear in the following Toolbox group:<br>
+<strong>SoilWise Geopackage Tools</strong>
+</p>
+<br clear="all"><br>
 
-1. Open the **Processing Toolbox**.
-2. Click the **Scripts** button in the Toolbox toolbar.
-3. Select **Add Script to Toolbox**.
-4. Locate the `copy_sdo_by_geometry.py` file.
-5. Select the file and confirm.
+> [!NOTE]
+>You only need to add the script once. QGIS will store it and keep it available in the Processing Toolbox for future use.
 
-Once added, the tool should appear in the following Toolbox group:
-
-**SoilWise Geopackage Tools**
-
-with the name:
-
-**Export SoilDerivedObject by geometry layer**
-
-To find it quickly, enter one of the following terms in the Toolbox search bar:
-
-- `SoilDerivedObject`
-- `geometry layer`
-
-## Requirements Before Running the Tool
-
-### Source GeoPackage
-
-The source GeoPackage must contain:
-
-- the geometry layer used to select the records;
-- the `soilderivedobject` table;
-- the related SoilWise tables that need to be copied;
-- a valid `guid_soilderivedobject` field in the selected geometry layer.
-
-Only features with a non-empty geometry and a populated `guid_soilderivedobject` value are considered.
-
-### Target GeoPackage
-
-The target GeoPackage must:
-
-- already exist;
-- be different from the source GeoPackage;
-- already contain the non-spatial SoilWise schema;
-- contain the destination tables required by the records being copied.
-
-The tool copies only columns that exist in both the source and target tables. Existing records are not duplicated.
-
-### Geometry Type
-
-The geometry type selected in the tool must match the actual geometry type of the source layer.
-
-The supported types are:
-
-- **Point**;
-- **MultiPoint**;
-- **LineString**;
-- **MultiLineString**;
-- **Polygon**;
-- **MultiPolygon**.
-
-The tool checks this correspondence before making changes to the target GeoPackage.
-
-### Backup Recommendation
-
-Before running the tool, create a backup copy of the target GeoPackage.
-
-The geometry layer having the selected name is created or overwritten in the target. A backup allows the previous version to be restored if the wrong layer name or input file is selected.
+> [!WARNING]
+>**Backup Recommendation**
+> 
+> Before running the tool, create a **backup copy of the target GeoPackage**.
+> The geometry layer having the selected name is created or overwritten in the target. A backup allows the previous version to be restored if the wrong layer name or input file is selected.
 
 ## Running the Tool
 
@@ -141,39 +98,23 @@ In the Processing Toolbox:
 
 The tool dialog will open.
 
-### Select the Source GeoPackage
+Follow these steps to copy a geometry layer:
 
-In **Source GeoPackage**, select the `.gpkg` file containing:
-
-- the geometry layer;
-- the Soil Derived Objects to export;
-- the related SoilWise records.
-
-### Select the Target GeoPackage
-
-In **Target GeoPackage (existing SoilWise schema)**, select the existing GeoPackage that will receive the copied records.
-
-The source and target files must be different.
-
-### Enter the Geometry Table Name
-
-In **Geometry table name**, enter the exact name of the geometry layer stored in the source GeoPackage.
-
-For example:
-
-`soilderivedobject_geometry`
-
-The name must match the physical table name in the source GeoPackage, not only a different display name assigned in the QGIS Layers panel.
-
-The geometry layer must contain the field:
-
-`guid_soilderivedobject`
-
-### Select the Geometry Type
-
-In **Geometry type**, select the type that matches the source geometry layer.
-
-If the selected type does not match the source layer, the tool stops before modifying the target GeoPackage.
+<p>
+  <a href="../assets/script_sdo_c.webp" target="_blank">
+    <img src="../assets/script_sdo_c.webp"
+         alt="Fig.1" align="left" width="500">
+  </a>
+① <strong>Enter the layer name</strong><br>  
+   Enter a clear name for the new geometry layer, preferably using lowercase letters and underscores instead of spaces.<br>
+<br>
+② <strong>Run the script</strong> <br> 
+   Click **Run** and wait for the process to finish. Check that no error messages are displayed.<br>
+<br>
+③ <strong>Get help</strong>
+Additional help is available to assist the user in using the script.<br>
+</p>
+<br clear="all"><br>
 
 ### Run the Process
 
