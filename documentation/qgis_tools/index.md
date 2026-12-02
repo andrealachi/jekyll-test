@@ -2,7 +2,7 @@
 
 ## QGIS Tools for Working with the SoilWise GeoPackage
 
-A collection of ready-to-use QGIS models and Python-based processing tools for managing, analysing, and transferring GeoPackage data with just a few clicks.
+A collection of **ready-to-use** QGIS models and Python-based processing **tools** for managing, analysing, and transferring GeoPackage data with just a few clicks.
 
 The toolkit includes compact and reproducible workflows for data transformation, joins, statistical summaries, and the selective transfer of missing records between source and target GeoPackages.
 
