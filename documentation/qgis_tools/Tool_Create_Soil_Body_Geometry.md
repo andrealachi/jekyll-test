@@ -2,19 +2,18 @@
 
 ## Purpose of the Tool
 
-The **Create a geometry layer linked to SoilBody** tool creates a new polygon layer directly in the GeoPackage used by the project and links it to the existing `soilbody` layer.
-
-The new layer can be used to associate one or more geometries with each Soil Body stored in the database. The tool automatically performs the main required operations:
+>The **Create a geometry layer linked to SoilBody** tool creates a new polygon layer directly in the GeoPackage used by the >project and links it to the existing `soilbody` layer.
+>
+>The new layer can be used to associate one or more geometries with each Soil Body stored in the database. The tool >automatically performs the main required operations:
 
 - creates the new layer in the GeoPackage;
-- prepares the identifier fields;
 - links the new layer to the `soilbody` layer;
 - configures the data entry forms;
 - adds the new layer to the QGIS project;
 - adds the list of linked geometries to the SoilBody form;
-- saves the project changes whenever possible.
 
-The tool is designed specifically for the QGIS project associated with the SoilWise GeoPackage. It must not be used with projects or GeoPackages that have a different structure.
+> [!IMPORTANT]
+>The tool is designed specifically for the QGIS project associated with the SoilWise GeoPackage. It must not be used with >projects or GeoPackages that have a different structure.
 
 ## Adding the Script to the QGIS Toolbox
 
@@ -22,21 +21,17 @@ The tool is designed specifically for the QGIS project associated with the SoilW
 
 Copy the following file:
 
-`create_soilbody_geometry_layer.py`
+`create_sdo_geometry_layer.py`
 
 into a permanent folder on your computer.
 
-It is recommended to create a dedicated folder for QGIS scripts, for example:
+> [!NOTE]
+> It is recommended to create a dedicated folder for QGIS scripts, for example:`C:\QGIS_Scripts` or: `Documents\QGIS\Scripts`.
+> 
+> Do not leave the script in the Downloads folder, a temporary folder, or as an email attachment.
 
-`C:\QGIS_Scripts`
-
-or:
-
-`Documents\QGIS\Scripts`
-
-Do not leave the script in the Downloads folder, a temporary folder, or as an email attachment.
-
-The script must retain the `.py` file extension.
+> [!WARNING]
+> The script must retain the `.py` file extension.
 
 ### Open the Processing Toolbox
 
@@ -48,37 +43,36 @@ From the main menu, select:
 
 In some QGIS configurations, the Toolbox may already be visible in the right-hand panel.
 
-If the **Processing** menu is not available, make sure that the main Processing plugin is enabled:
+> [!IMPORTANT]
+> If the **Processing** menu is not available, make sure that the main Processing plugin is enabled:
+>
+>1. Open **Plugins → Manage and Install Plugins**.
+>2. Select the **Installed** tab.
+>3. Search for **Processing**.
+>4. Make sure that it is enabled.
 
-1. Open **Plugins → Manage and Install Plugins**.
-2. Select the **Installed** tab.
-3. Search for **Processing**.
-4. Make sure that it is enabled.
-
-### Add the Script
-
+### Add the Script to QGIS
 A button for managing Python scripts is available at the top of the Processing Toolbox.
 
-To add the script:
+<p>
+  <a href="../assets/script_01.webp" target="_blank">
+    <img src="../assets/script_01.webp"
+         alt="Fig.1" align="left" width="500">
+  </a>
+① Open the <strong>Processing Toolbox</strong>.<br>
+② Click the <strong>Scripts</strong> button in the Toolbox toolbar.<br>
+③ Select <strong>Add Script to Toolbox</strong>.<br>
+<br>
+Locate the `create_sdo_geometry_layer.py` file.<br>
+Select the file and confirm.<br>
+<br>
+④ Once added, the tool should appear in the following Toolbox group:<br>
+<strong>SoilWise Geopackage Tools</strong>
+</p>
+<br clear="all"><br>
 
-1. Open the **Processing Toolbox**.
-2. Click the **Scripts** button in the Toolbox toolbar.
-3. Select **Add Script to Toolbox**.
-4. Locate the `create_soilbody_geometry_layer.py` file.
-5. Select the file and confirm.
-
-Once added, the tool should appear in the following Toolbox group:
-
-**SoilWise Geopackage Tools**
-
-with the name:
-
-**Create a geometry layer linked to SoilBody**
-
-To find it quickly, enter one of the following terms in the Toolbox search bar:
-
-- `SoilBody`
-- `geometry layer`
+> [!NOTE]
+>You only need to add the script once. QGIS will store it and keep it available in the Processing Toolbox for future use.
 
 ## Running the Tool
 
@@ -91,26 +85,37 @@ In the Processing Toolbox:
 
 The tool dialog will open.
 
-### Enter the Name of the New Layer
+Follow these steps to create a new geometry layer:
 
-In the **New geometry name** field, enter the name of the new geometry layer.
+<p>
+  <a href="../assets/script_sb.webp" target="_blank">
+    <img src="../assets/script_sb.webp"
+         alt="Fig.1" align="left" width="500">
+  </a>
+① <strong>Enter the layer name</strong><br>  
+   Enter a clear name for the new geometry layer, preferably using lowercase letters and underscores instead of spaces.<br>
+<br>
+② <strong>Select the geometry type</strong><br>  
+   Choose the geometry type that the new layer will contain: Point, MultiPoint, LineString, MultiLineString, Polygon or MultiPolygon.<br>
+<br>
+③ <strong>Run the script</strong> <br> 
+   Click **Run** and wait for the process to finish. Check that no error messages are displayed.<br>
+<br>
+④ <strong>Get help</strong>
+Additional help is available to assist the user in using the script.<br>
+</p>
+<br clear="all"><br>
 
-The default value is:
-
-`soilbody_newname`
-
-Replace it with a meaningful name for the type of geometry you want to create.
-
-The name entered becomes the actual name of the new table in the GeoPackage. Choose a clear and final name, preferably using lowercase letters and no spaces.
-
-### Run the Process
-
-After entering the name:
-
-1. Click **Run**.
-2. Wait for the process to finish.
-3. Check that no error messages are displayed.
-4. Close the tool dialog when processing is complete.
+> [!NOTE]
+>The name entered becomes the actual name of the new table in the GeoPackage. Choose a clear and final name, **preferably using lowercase letters and no spaces**.
+>
+>The table name may contain:
+>
+>- letters;
+>- numbers;
+>- underscores (`_`).
+>
+>The first character must be a letter or an underscore. Spaces, hyphens and other special characters are not allowed.
 
 ## Processing Result
 
