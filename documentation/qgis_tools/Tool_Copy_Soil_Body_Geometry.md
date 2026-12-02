@@ -2,9 +2,9 @@
 
 ## Purpose of the Tool
 
-The **Export SoilBody by geometry layer** tool copies a selected spatial subset of the SoilWise data model from one GeoPackage to another.
-
-The geometry layer is used as the only initial selection filter. For each non-empty geometry linked through the `guid_soilbody` field, the tool identifies the corresponding Soil Body and copies it to an existing target GeoPackage.
+>The **Export SoilBody by geometry layer** tool copies a selected spatial subset of the SoilWise data model from one GeoPackage to another.
+>
+>The geometry layer is used as the only initial selection filter. For each non-empty geometry linked through the `guid_soilbody` field, the tool identifies the corresponding Soil Body and copies it to an existing target GeoPackage.
 
 The tool automatically performs the main required operations:
 
@@ -17,7 +17,8 @@ The tool automatically performs the main required operations:
 - transforms geometries to EPSG:3035 when necessary;
 - reports the number of records copied.
 
-The target GeoPackage must already contain the non-spatial SoilWise database structure. The tool does not create a complete SoilWise GeoPackage from an empty file.
+> [!NOTE]
+>The target GeoPackage must already contain the non-spatial SoilWise database structure. The tool does not create a complete SoilWise GeoPackage from an empty file.
 
 ## Adding the Script to the QGIS Toolbox
 
@@ -29,17 +30,13 @@ Copy the following file:
 
 into a permanent folder on your computer.
 
-It is recommended to create a dedicated folder for QGIS scripts, for example:
+> [!NOTE]
+> It is recommended to create a dedicated folder for QGIS scripts, for example:`C:\QGIS_Scripts` or: `Documents\QGIS\Scripts`.
+> 
+> Do not leave the script in the Downloads folder, a temporary folder, or as an email attachment.
 
-`C:\QGIS_Scripts`
-
-or:
-
-`Documents\QGIS\Scripts`
-
-Do not leave the script in the Downloads folder, a temporary folder, or as an email attachment.
-
-The script must retain the `.py` file extension.
+> [!WARNING]
+> The script must retain the `.py` file extension.
 
 ### Open the Processing Toolbox
 
@@ -51,77 +48,43 @@ From the main menu, select:
 
 In some QGIS configurations, the Toolbox may already be visible in the right-hand panel.
 
-If the **Processing** menu is not available, make sure that the main Processing plugin is enabled:
-
-1. Open **Plugins → Manage and Install Plugins**.
-2. Select the **Installed** tab.
-3. Search for **Processing**.
-4. Make sure that it is enabled.
+> [!IMPORTANT]
+> If the **Processing** menu is not available, make sure that the main Processing plugin is enabled:
+>
+>1. Open **Plugins → Manage and Install Plugins**.
+>2. Select the **Installed** tab.
+>3. Search for **Processing**.
+>4. Make sure that it is enabled.
 
 ### Add the Script
 
 A button for managing Python scripts is available at the top of the Processing Toolbox.
 
-To add the script:
+<p>
+  <a href="../assets/script_01.webp" target="_blank">
+    <img src="../assets/script_01.webp"
+         alt="Fig.1" align="left" width="500">
+  </a>
+① Open the <strong>Processing Toolbox</strong>.<br>
+② Click the <strong>Scripts</strong> button in the Toolbox toolbar.<br>
+③ Select <strong>Add Script to Toolbox</strong>.<br>
+<br>
+Locate the `create_sdo_geometry_layer.py` file.<br>
+Select the file and confirm.<br>
+<br>
+④ Once added, the tool should appear in the following Toolbox group:<br>
+<strong>SoilWise Geopackage Tools</strong>
+</p>
+<br clear="all"><br>
 
-1. Open the **Processing Toolbox**.
-2. Click the **Scripts** button in the Toolbox toolbar.
-3. Select **Add Script to Toolbox**.
-4. Locate the `copy_soilbody_by_geometry.py` file.
-5. Select the file and confirm.
+> [!NOTE]
+>You only need to add the script once. QGIS will store it and keep it available in the Processing Toolbox for future use.
 
-Once added, the tool should appear in the following Toolbox group:
-
-**SoilWise Geopackage Tools**
-
-with the name:
-
-**Export SoilBody by geometry layer**
-
-To find it quickly, enter one of the following terms in the Toolbox search bar:
-
-- `SoilBody`
-- `geometry layer`
-
-## Requirements Before Running the Tool
-
-### Source GeoPackage
-
-The source GeoPackage must contain:
-
-- the SoilBody geometry layer used to select the records;
-- the `soilbody` table;
-- any optional relationship tables that need to be copied;
-- a valid `guid_soilbody` field in the selected geometry layer.
-
-Only features with a non-empty geometry and a populated `guid_soilbody` value are considered.
-
-### Target GeoPackage
-
-The target GeoPackage must:
-
-- already exist;
-- be different from the source GeoPackage;
-- already contain the non-spatial SoilWise schema;
-- contain the destination tables required by the records being copied.
-
-The tool copies only columns that exist in both the source and target tables. Existing records are not duplicated.
-
-### Geometry Type
-
-The source geometry layer must be of type:
-
-**MultiPolygon**
-
-The geometry type is fixed by the SoilBody data model and cannot be selected in the tool dialog.
-
-If the source layer is not MultiPolygon, the tool stops before modifying the target GeoPackage.
-
-### Backup Recommendation
-
-Before running the tool, create a backup copy of the target GeoPackage.
-
-The geometry layer with the selected name is created or overwritten in the target. A backup allows the previous version to be restored if the wrong layer name or input file is selected.
+> [!WARNING]
+>**Backup Recommendation**
+> 
+> Before running the tool, create a **backup copy of the target GeoPackage**.
+> The geometry layer having the selected name is created or overwritten in the target. A backup allows the previous version to be restored if the wrong layer name or input file is selected.
 
 ## Running the Tool
 
@@ -134,58 +97,30 @@ In the Processing Toolbox:
 
 The tool dialog will open.
 
-### Select the Source GeoPackage
+Follow these steps to copy a geometry layer:
 
-In **Source GeoPackage**, select the `.gpkg` file containing:
+<p>
+  <a href="../assets/script_sb_c.webp" target="_blank">
+    <img src="../assets/scrib_sb_c.webp"
+         alt="Fig.1" align="left" width="500">
+  </a>
 
-- the SoilBody geometry layer;
-- the Soil Bodies to export;
-- any related SoilWise records.
+① <strong>Select the Source GeoPackage</strong> <br>
+   Select the GeoPackage containing the geometry layer, the associated Soil Derived Objects and the related SoilWise records.<br>
 
-### Select the Target GeoPackage
+② <strong>Select the Target GeoPackage</strong> <br> 
+   Select the GeoPackage with an existing SoilWise schema that will receive the copied records. The source and target GeoPackages must be different files.<br>
 
-In **Target GeoPackage (existing SoilWise schema)**, select the existing GeoPackage that will receive the copied records.
+③ <strong>Enter the Geometry Table Name</strong>  <br>
+   Enter the geometry table name exactly as it is stored in the source GeoPackage. Use the physical table name, not a different display name assigned in the QGIS Layers panel.<br>
 
-The source and target files must be different.
+④ <strong>Run the Process</strong> <br>
+   Click **Run** to copy the geometry layer and all its related records to the target GeoPackage.<br>
 
-### Enter the Geometry Table Name
-
-In **Geometry table name**, enter the exact name of the geometry layer stored in the source GeoPackage.
-
-For example:
-
-`soilbody_geometry`
-
-The name must match the physical table name in the source GeoPackage, not only a different display name assigned in the QGIS Layers panel.
-
-The geometry layer must contain the field:
-
-`guid_soilbody`
-
-### Run the Process
-
-After completing all parameters:
-
-1. Click **Run**.
-2. Wait for the process to finish.
-3. Read the messages displayed in the Processing dialog.
-4. Check the final record counts.
-5. Close the tool dialog when processing is complete.
-
-## How Records Are Selected
-
-The geometry layer is the starting point for the entire export.
-
-The tool examines all its features and selects only those that:
-
-- have a valid, non-empty geometry;
-- contain a value in `guid_soilbody`.
-
-The values contained in `guid_soilbody` identify the Soil Bodies to transfer.
-
-Features with an empty geometry or without a linked Soil Body are ignored.
-
-If no valid geometry is found, the tool stops without performing the export.
+⑤ <strong>Get help</strong><br>
+Additional help is available to assist the user in using the script.<br>
+</p>
+<br clear="all"><br>
 
 ## Content Copied to the Target GeoPackage
 
