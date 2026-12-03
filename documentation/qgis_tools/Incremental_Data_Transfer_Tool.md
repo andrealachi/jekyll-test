@@ -2,7 +2,7 @@
 
 ## Introduction
 
-**GpkgToGpkg** (shown in QGIS as **Append Missing GeoPackage Records - SO23**) is a QGIS Processing model designed to transfer data from a source GeoPackage, referred to as the **SOURCE**, to a destination GeoPackage, referred to as the **TARGET**.
+**GpkgToGpkg** (shown in QGIS as **SoilWise Incremental Data Transfer**) is a QGIS Processing model designed to transfer data from a source GeoPackage, referred to as the **SOURCE**, to a destination GeoPackage, referred to as the **TARGET**.
 
 During execution, the model compares the tables contained in the two GeoPackages and identifies records that are available in the SOURCE but are not yet present in the TARGET. Only the missing records are appended to the destination GeoPackage.
 
@@ -26,7 +26,7 @@ This selection is managed through QGIS **Conditional Branch** algorithms. Based 
 
 ## Opening the Model Execution Dialog
 
-Double-click **Append Missing GeoPackage Records - SO23** in the Processing Toolbox, or click the **Run button** in the Model Designer.
+Double-click **SoilWise Incremental Data Transfer** in the Processing Toolbox, or click the **Run button** in the Model Designer.
 
 <p>
     <a href="../assets/gtg_02.webp" target="_blank">

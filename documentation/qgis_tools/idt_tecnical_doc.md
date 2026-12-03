@@ -4,7 +4,7 @@
 
 ## Introduction
 
-The **GpkgToGpkg** model (displayed in QGIS as **Append Missing GeoPackage Records - SO23**, group *SoilWise GeoPackage Tools*, version 2.8.5) is a QGIS Model Designer workflow that compares a source GeoPackage (**SOURCE**) with a target GeoPackage (**TARGET**), both compliant with the DDL_SO_23 schema, identifies the records that are missing from the TARGET and appends them to it. The model does not perform a full overwrite and never updates or deletes existing records: each table is processed individually, a `NOT EXISTS` query identifies the records that are not yet present in the TARGET, and only those records are passed to the GDAL append operations.
+The **GpkgToGpkg** model (displayed in QGIS as **SoilWise Incremental Data Transfer - SO23**, group *SoilWise GeoPackage Tools*, version 2.8.5) is a QGIS Model Designer workflow that compares a source GeoPackage (**SOURCE**) with a target GeoPackage (**TARGET**), both compliant with the DDL_SO schema, identifies the records that are missing from the TARGET and appends them to it. The model does not perform a full overwrite and never updates or deletes existing records: each table is processed individually, a `NOT EXISTS` query identifies the records that are not yet present in the TARGET, and only those records are passed to the GDAL append operations.
 
 The model is made of **130 components** and has a modular structure. A set of shared blocks (code lists, samplers, sampling procedures, reference data, comparison of datastreams and observations) is always executed, whereas the blocks associated with Soil Sites, Samples, observed or derived Soil Profiles, Soil Bodies and Soil Derived Objects are enabled through six Boolean parameters and ten Conditional Branch components.
 
@@ -16,9 +16,9 @@ The model is made of **130 components** and has a modular structure. A set of sh
 
 | Property | Value |
 |----------|-------|
-| Model name / group | `Append Missing GeoPackage Records - SO23` / `SoilWise GeoPackage Tools` |
+| Model name / group | `SoilWise Incremental Data Transfer` / `SoilWise GeoPackage Tools` |
 | Version | 2.8.5 |
-| Schema | DDL_SO_23 |
+| Schema | DDL_SO |
 | Parameters | 9 (3 file/folder parameters, 6 Boolean parameters) |
 | Components | 130 |
 | Tables read from SOURCE and TARGET | 33 |
@@ -580,7 +580,7 @@ The table lists, for the most common selections, the branches that are true and 
 
 ## Consistency, assumptions, and points to consider
 
-- **Schema.** The SOURCE and the TARGET must follow the DDL_SO_23 schema and contain the 33 tables handled by the model, with fields compatible with the explicit field lists of the queries. The model appends records; it does not create or modify the schema.
+- **Schema.** The SOURCE and the TARGET must follow the DDL_SO schema and contain the 33 tables handled by the model, with fields compatible with the explicit field lists of the queries. The model appends records; it does not create or modify the schema.
 - **Duplicate prevention.** It depends on the key defined in each query. Most tables use `guid`; `codelist` uses `id` + `collection`; `unitofmeasure` uses `code`; the junction tables use pairs of foreign keys. A record whose key is already present in the TARGET is never appended, even if its other values differ.
 - **Components without a declared branch.** 12 Find components (steps 11, 13, 15, 60, 62, 64, 66, 68, 70, 72, 74, 75) and 10 Append components (steps 12, 14, 16, 61, 63, 65, 67, 69, 71, 73) declare no branch and are always executed. In particular, the checks of `datastream` and `observation` (step 74, step 75) run whatever the selection, even when no datastream or observation is appended afterwards.
 - **Branch declared on a different block.** Step 52 (`Find Missing Other Horizon Notations`) belongs to the profile workflow but declares `Soil Sites enabled`, while the components that use its output declare `Profiles enabled`.
@@ -595,7 +595,7 @@ The table lists, for the most common selections, the branches that are true and 
 
 ## Recommended operating procedure
 
-1. Confirm that the SOURCE and the TARGET use the same SoilWise schema version (DDL_SO_23) and that they contain the tables handled by the model.
+1. Confirm that the SOURCE and the TARGET use the same SoilWise schema version (DDL_SO) and that they contain the tables handled by the model.
 2. Create a backup of the TARGET before the first run and after any modification to the model.
 3. Enable only the data groups that are required. To preserve complete relationships, enable related groups together (observed and derived profiles; Soil Bodies and derived profiles; Soil Derived Objects with observed profiles and Soil Bodies; Soil Sites together with samples or observed profiles when the plots they use refer to sites that are not yet in the TARGET).
 4. Set `log_folder` during testing and large-scale operations to retain an execution record.
