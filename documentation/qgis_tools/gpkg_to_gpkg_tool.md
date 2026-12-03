@@ -41,7 +41,7 @@ QGIS opens the model execution dialog. In this dialog, specify: <br>
 ④ The <strong>data groups</strong> to be copied. <br>
 ⑤ The right-hand side of the dialog also contains the model <strong>help</strong> panel. This panel provides a brief description of the tool and explains the purpose of the available parameters.<br>
 <br>
-Click the <strong>RUN</strong> button to execute the model
+⑥ Click the <strong>RUN</strong> button to execute the model
 </p>
 <br clear="all"><br> 
 
