@@ -13,9 +13,6 @@ Some tools also support the creation and transfer of additional geometry layers 
 Together, these tools enable the rapid creation, extension, and migration of SoilWise-compliant datasets across GeoPackages.
 
 
-> [!WARNING]
-> Controllare i link di questo gruppo e rimuovere le pagine dalla cartella Qgis
-
 ### QGIS Model
 [How to Use Processing Models in QGIS](./how_to_use_models.md)  
 [Incremental GeoPackage Data Transfer](./Incremental_Data_Transfer_Tool.md)  
