@@ -16,12 +16,13 @@ Together, these tools enable the rapid creation, extension, and migration of Soi
 > [!WARNING]
 > Controllare i link di questo gruppo e rimuovere le pagine dalla cartella Qgis
 
-
+### QGIS Model
 [How to Use Processing Models in QGIS](./how_to_use_models.md)  
-[Incremental GeoPackage Data Transfer](./gpkg_to_gpkg_tool.md)  
+[Incremental GeoPackage Data Transfer](./Incremental_Data_Transfer_Tool.md)  
 [Mean Profile pH](./ph.md)  
 [Soil Organic Carbon (SOC) 0–30 cm](./soc.md)  
 
+### Python Tools
 [Create Soil Body Layer](./Tool_Create_Soil_Body_Geometry.md) <br>
 [Copy Soil Body Between GeoPackages](./Tool_Copy_Soil_Body_Geometry.md)  <br>
 [Create Soil Derived Object Layer](./Tool_Create_Soil_Deriver_ObjectGeometry.md)  <br>
