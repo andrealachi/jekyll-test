@@ -52,33 +52,16 @@ QGIS opens the model execution dialog. In this dialog, specify: <br>
 
 ### Source GeoPackage
 
-The **Source GeoPackage** parameter identifies the source dataset. It is required.
+Select the SoilWise GeoPackage containing the records to be checked and transferred.
 
-This is the database from which the model reads the records that must be checked and, when necessary, copied.
-
-The SOURCE:
-
-- is accessed for reading only and is never modified;
-- contains the data to be transferred;
-- must include the tables expected by the model, with the same structure as the TARGET.
-
-To set this parameter, select the source file with the `.gpkg` extension.
+The source GeoPackage must follow the **SoilWise structure and contain the tables required by the model**. It is accessed in read-only mode and is never modified during the process.
 
 ### Target GeoPackage
+Select the existing SoilWise GeoPackage that will receive the missing records.
 
-The **Target GeoPackage** parameter identifies the destination dataset. It is required.
+The target GeoPackage must follow a **SoilWise structure compatible with the source**, contain the tables required by the model, and be writable. It must not be open or locked by another application while the process is running.
 
-The model compares the SOURCE tables with the corresponding TARGET tables and appends only the records that are missing from the TARGET.
-
-The TARGET must:
-
-- exist before the model is run;
-- have a structure consistent with the SOURCE;
-- contain the tables required by the model;
-- be writable;
-- not be locked by another application.
-
-If a record with the same key is already present in the TARGET, it is not copied again, and it is not updated either, even if its values in the SOURCE are different.
+Only records that are not already present in the target are copied. Existing records are neither duplicated nor updated, even if their values differ from those in the source.
 
 > [!WARNING]
 > The model does not create a complete copy of the SOURCE file and does not automatically create the full TARGET schema. Its purpose is to append missing records to a target GeoPackage that has already been prepared.
