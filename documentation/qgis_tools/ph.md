@@ -8,6 +8,8 @@ Download the [model](https://github.com/soilwise-he/Geopackage-so/tree/main/geop
 >
 >The model file and its corresponding style file must reside in the same folder. If either file is moved or the directory structure changes, relative references will break and the style will not be applied at >runtime/build time.
 
+> [!TIP]
+> For instructions on how to add the tool to QGIS or use it through the Model Designer, refer to the [How to Use Processing Models in QGIS](./how_to_use_models.md) guide.
 
 ## 1) Objective
 This document describes a QGIS model that computes the **mean pH per soil plot/profile** from *Observations* by selecting **pH** datastreams measured with **H₂O** procedure, normalizing multiple observations per datastream to a group mean, and finally aggregating per plot.
