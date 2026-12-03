@@ -410,5 +410,5 @@ Datastreams and observations of a data group whose check box is disabled are nev
 - remember that the model can be run again on the same datasets: records already in the TARGET are not copied again.
 
 > [!NOTE]
->  Refer to the [model's technical documentation](./gpkg_to_gpkg_documentation.md) for a detailed explanation of its internal structure and workflow logic.
+>  Refer to the [model's technical documentation](./idt_tecnical_doc.md) for a detailed explanation of its internal structure and workflow logic.
 
