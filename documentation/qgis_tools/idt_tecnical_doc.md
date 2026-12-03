@@ -4,7 +4,7 @@
 
 ## Introduction
 
-The **GpkgToGpkg** model (displayed in QGIS as **SoilWise Incremental Data Transfer - SO23**, group *SoilWise GeoPackage Tools*, version 2.8.5) is a QGIS Model Designer workflow that compares a source GeoPackage (**SOURCE**) with a target GeoPackage (**TARGET**), both compliant with the DDL_SO schema, identifies the records that are missing from the TARGET and appends them to it. The model does not perform a full overwrite and never updates or deletes existing records: each table is processed individually, a `NOT EXISTS` query identifies the records that are not yet present in the TARGET, and only those records are passed to the GDAL append operations.
+The **GpkgToGpkg** model (displayed in QGIS as **SoilWise Incremental Data Transfer**, group *SoilWise GeoPackage Tools*) is a QGIS Model Designer workflow that compares a source GeoPackage (**SOURCE**) with a target GeoPackage (**TARGET**), both compliant with the DDL_SO schema, identifies the records that are missing from the TARGET and appends them to it. The model does not perform a full overwrite and never updates or deletes existing records: each table is processed individually, a `NOT EXISTS` query identifies the records that are not yet present in the TARGET, and only those records are passed to the GDAL append operations.
 
 The model is made of **130 components** and has a modular structure. A set of shared blocks (code lists, samplers, sampling procedures, reference data, comparison of datastreams and observations) is always executed, whereas the blocks associated with Soil Sites, Samples, observed or derived Soil Profiles, Soil Bodies and Soil Derived Objects are enabled through six Boolean parameters and ten Conditional Branch components.
 
@@ -17,7 +17,6 @@ The model is made of **130 components** and has a modular structure. A set of sh
 | Property | Value |
 |----------|-------|
 | Model name / group | `SoilWise Incremental Data Transfer` / `SoilWise GeoPackage Tools` |
-| Version | 2.8.5 |
 | Schema | DDL_SO |
 | Parameters | 9 (3 file/folder parameters, 6 Boolean parameters) |
 | Components | 130 |
