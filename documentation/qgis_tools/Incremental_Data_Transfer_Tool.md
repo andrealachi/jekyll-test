@@ -23,7 +23,7 @@ This selection is managed through QGIS **Conditional Branch** algorithms. Based 
 > [!IMPORTANT]
 > The TARGET GeoPackage must already exist and must use a structure that is compatible with the SOURCE. In particular, it must contain the tables expected by the model.
 
-> [!NOTE]
+> [!TIP]
 > For instructions on how to add the tool to QGIS or use it through the Model Designer, refer to the [How to Use Processing Models in QGIS](./how_to_use_models.md) guide.
 
 ## Opening the Model Execution Dialog
