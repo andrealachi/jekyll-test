@@ -41,20 +41,3 @@ Below is the index of the technical documentation available in this repository:
 [Observation View](./view_observation.md)  
  
 
-# QGIS GeoPackage Toolkit
-
-A collection of **ready-to-use QGIS models and Python-based processing tools** for managing, analysing, and transferring GeoPackage data with just a few clicks.
-
-The toolkit includes compact and reproducible workflows for data transformations, joins, statistical summaries, and the selective transfer of missing records between source and target GeoPackages.
-
-In addition to the processing models, the toolkit provides a set of custom Python tools that can be installed directly in the QGIS Processing Toolbox. These tools support the creation, management, and transfer of complex SoilWise entities such as Soil Body and Soil Derived Object, including their related geometries and relationships, enabling the rapid generation and migration of SoilWise-compliant datasets across GeoPackages.
-
-[How to Use Processing Models in QGIS](./how_to_use_models.md) <br>
-[Incremental GeoPackage Data Transfer](./gpkg_to_gpkg_tool.md)  <br>
-[Mean Profile pH](./ph.md)  <br>
-[Soil Organic Carbon (SOC) 0–30 cm](./soc.md)  
-
-[Create Soil Body Layer](./xxx.md) <br>
-[Copy Soil Body Between GeoPackages](./xxx.md)  <br>
-[Create Soil Derived Object Layer](./xxx.md)  <br>
-[Copy Soil Derived Object Between GeoPackages](./xxx.md)  
