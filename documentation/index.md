@@ -187,7 +187,22 @@ For each table, you will find its **purpose**, **key fields**, any **geometry**,
 - [wrbqualifiergrouptype](./tables/wrbqualifiergrouptype.md)
 
 
+## QGIS Tools for Working with the SoilWise GeoPackage
 
+A collection of ready-to-use QGIS models and Python processing tools for managing, analysing, and transferring SoilWise GeoPackage data.
+
+The tools support data transformation, statistical analysis, and the creation and transfer of Soil Bodies, Soil Derived Objects, and their related geometries. They can also extend the standard GeoPackage structure while maintaining compliance with the SoilWise data model and its implementation guidelines.
+
+### QGIS Model
+- [Incremental GeoPackage Data Transfer](./Incremental_Data_Transfer_Tool.md)  
+- [Mean Profile pH](./ph.md)  
+- [Soil Organic Carbon (SOC) 0–30 cm](./soc.md)  
+
+### Python Tools
+- [Create Soil Body Layer](./Tool_Create_Soil_Body_Geometry.md) <br>
+- [Copy Soil Body Between GeoPackages](./Tool_Copy_Soil_Body_Geometry.md)  <br>
+- [Create Soil Derived Object Layer](./Tool_Create_Soil_Deriver_ObjectGeometry.md)  <br>
+- [Copy Soil Derived Object Between GeoPackages](./Tool_Copy_Soil_Deriver_Object_Geometry.md)  
 
 ## Relationship Summary 
 [This document](./relationships_summary.md) helps you understand **how tables are connected**.  
